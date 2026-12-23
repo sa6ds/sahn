@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Leave_tile0"><item name="android:windowExitAnimation">@anim/leave_tile0</item></style>
+    <style name="Leave_tile1"><item name="android:windowExitAnimation">@anim/leave_tile1</item></style>
+    <style name="Leave_tile2"><item name="android:windowExitAnimation">@anim/leave_tile2</item></style>
+    <style name="Leave_tile3"><item name="android:windowExitAnimation">@anim/leave_tile3</item></style>
+    <style name="Leave_hero"><item name="android:windowExitAnimation">@anim/leave_hero</item></style>
+    <style name="Leave_center"><item name="android:windowExitAnimation">@anim/leave_center</item></style>
+</resources>

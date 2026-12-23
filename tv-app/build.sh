@@ -7,8 +7,8 @@ export JAVA_HOME="$K/jdk/Contents/Home"; export PATH="$JAVA_HOME/bin:$PATH"
 rm -rf build && mkdir -p build/assets build/classes
 cp ../index.html build/assets/; cp ../settings.json build/assets/ 2>/dev/null || echo '{}' > build/assets/settings.json
 "$T/aapt2" compile --dir res -o build/res.zip
-"$T/aapt2" link -o build/raw.apk -I "$J" --manifest AndroidManifest.xml -A build/assets build/res.zip
-javac -nowarn -source 8 -target 8 -Xlint:-options -bootclasspath "$T/core-lambda-stubs.jar:$J" -d build/classes src/home/tv/*.java
+"$T/aapt2" link -o build/raw.apk -I "$J" --manifest AndroidManifest.xml --java build/gen -A build/assets build/res.zip
+javac -nowarn -source 8 -target 8 -Xlint:-options -bootclasspath "$T/core-lambda-stubs.jar:$J" -d build/classes src/home/tv/*.java build/gen/home/tv/R.java
 "$T/d8" --release --min-api 26 --lib "$J" --output build $(find build/classes -name '*.class')
 (cd build && zip -q raw.apk classes.dex)
 "$T/zipalign" -f 4 build/raw.apk build/aligned.apk

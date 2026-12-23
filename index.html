@@ -17,7 +17,7 @@ svg{width:1.55rem;height:1.55rem;fill:none;stroke:currentColor;stroke-width:1.7;
 #app{position:fixed;inset:0;transition:opacity 1.2s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .glass{background:var(--panel);-webkit-backdrop-filter:blur(34px) saturate(1.5);backdrop-filter:blur(34px) saturate(1.5);
  box-shadow:inset 0 1px 0 var(--rim),inset 1px 0 0 var(--rim2),inset -1px 0 0 var(--rim2),inset 0 -1px 0 var(--rim2),0 1rem 3rem rgba(0,0,0,.14)}
-#panel{position:absolute;inset:0;padding:2.4rem 4rem 10.2rem;display:flex;flex-direction:column;gap:1.6rem}
+#panel{position:absolute;inset:0;padding:2.4rem 4rem 9rem;display:flex;flex-direction:column;gap:1.6rem}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;flex:none}
 #clk{display:flex;align-items:baseline;gap:1.3rem;white-space:nowrap}
 nav{display:flex;gap:.3rem;padding:.45rem;border-radius:99rem}
@@ -52,10 +52,10 @@ button.tile:hover{background:var(--tileh)}
 .line{display:flex;align-items:center;justify-content:space-between;padding:1.05rem 1.8rem;border-radius:1.5rem;font-size:1.75rem;font-weight:500}.line.on{background:var(--fg);color:var(--on)}.line b{font-weight:500;font-variant-numeric:tabular-nums}
 .field{background:rgba(var(--ink),.1);border-radius:1.2rem;padding:1rem 1.3rem;min-width:0;flex:1}.field::placeholder{color:rgba(var(--ink),.72)}select option{color:#111;background:#fff}
 form{display:flex;gap:.8rem;max-width:44rem}.note{opacity:.76;max-width:46rem;margin:.9rem 0 1.4rem;line-height:1.45}.pick{display:flex;flex-direction:column;gap:.4rem;margin-top:.8rem;max-width:44rem}.pick button{padding:.8rem 1.3rem;border-radius:1.1rem;background:rgba(var(--ink),.08)}
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:2.4rem;width:54rem;height:6.2rem;border-radius:3.1rem;display:flex;align-items:center;gap:1.2rem;padding:0 2rem 0 1.1rem;background-color:var(--bar);z-index:3}
-#art{width:4.1rem;height:4.1rem;border-radius:50%;background:rgba(var(--ink),.14);display:grid;place-items:center}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:2.4rem;width:49rem;height:5rem;border-radius:2.5rem;display:flex;align-items:center;gap:1rem;padding:0 1.7rem 0 .8rem;background-color:var(--bar);z-index:3}
+#art{width:3.4rem;height:3.4rem;border-radius:50%;background:rgba(var(--ink),.14);display:grid;place-items:center}
 #info{flex:1;min-width:0;white-space:nowrap}#info strong{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}#info span{opacity:.72;font-size:1.1rem}
-.c{width:3.6rem;height:3.6rem;border-radius:50%;display:grid;place-items:center;transition:transform .2s,background .2s}.c:hover{background:rgba(var(--ink),.12)}#pp{width:4.2rem;height:4.2rem;background:var(--fg);color:var(--on)}
+.c{width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;transition:transform .2s,background .2s}.c:hover{background:rgba(var(--ink),.12)}#pp{width:3.5rem;height:3.5rem;background:var(--fg);color:var(--on)}
 #live{width:11rem;text-align:right;display:flex;justify-content:flex-end;align-items:center;gap:.6rem;font-size:1.1rem;opacity:.8}#live::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#8b9097}.on #live::before{background:#ff5f56}
 .pa{display:none}.on .pa{display:block}.on .pl{display:none}
 #amb{position:fixed;inset:0;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity 1.6s}#amb b{font-size:17rem;font-weight:200;letter-spacing:-.03em;line-height:1}#amb span{font-size:1.8rem;opacity:.8;margin-top:1rem}
@@ -92,23 +92,22 @@ nav:focus-within #pill{background:var(--fg)}nav:focus-within button[aria-current
 #dots{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:1.4rem;display:flex;gap:.55rem;padding:.5rem .7rem;border-radius:99rem;background:rgba(7,9,13,.45)}#dots i{width:.6rem;height:.6rem;border-radius:99rem;background:rgba(255,255,255,.38);overflow:hidden;transition:width .4s var(--out)}#dots i.on{width:2.4rem}#dots b{display:block;height:100%;border-radius:inherit;background:#fff;transform-origin:0 50%;transform:scaleX(0)}#dots i.on b{animation:fill 10s linear forwards}#hero:focus-visible #dots i.on b{animation:none;transform:none}
 @keyframes fill{to{transform:none}}@keyframes pulse{50%{opacity:.35}}
 /* Volume */
-#vol{position:fixed;z-index:20;right:2.4rem;top:50%;margin-top:-13rem;width:6rem;height:26rem;opacity:0;transform:translate3d(10rem,0,0) scale(.92);transition:transform .26s var(--spring),opacity .14s;pointer-events:none}#vol.on{opacity:1;transform:none}
-#vol .cap{position:absolute;inset:0;border-radius:3rem;overflow:hidden;background:rgba(34,38,46,.8);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.1),0 1.8rem 4rem rgba(0,0,0,.45)}#vol .fl{position:absolute;inset:0;background:linear-gradient(180deg,#fff,#e6e9ee);transform:translate3d(0,100%,0);transition:transform .12s var(--out)}
-#vol svg{position:absolute;left:50%;bottom:1.5rem;margin-left:-1.200rem;width:2.400rem;height:2.400rem;color:#fff;transition:color .15s}#vol.dk svg{color:#14181e}#vol path{transition:opacity .18s,transform .3s var(--spring);transform-origin:9px 12px}#vol .w1,#vol .w2,#vol .x{opacity:0;transform:scale(.7)}#vol.a1 .w1,#vol.a2 .w2,#vol.mu .x{opacity:1;transform:none}
-#vol span{position:absolute;top:1.500rem;left:0;right:0;text-align:center;font-size:1.700rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;transition:color .15s}#vol.tp span{color:#14181e}
 /* On the TV, live blur halves the frame rate. The backdrop is soft already, so plain glass looks the same. */
-.tv .glass,.tv #vol .cap{-webkit-backdrop-filter:none;backdrop-filter:none}.tv #vol .cap{background:rgba(34,38,46,.94)}.tv #bar{background-color:rgba(30,34,40,.78)}.tv.light #bar{background-color:rgba(255,255,255,.72)}
+.tv .glass{-webkit-backdrop-filter:none;backdrop-filter:none}.tv #bar{background-color:rgba(30,34,40,.78)}.tv.light #bar{background-color:rgba(255,255,255,.72)}
 /* Anything that moves nonstop makes the TV redraw the whole screen 60 times a second, which slows every button press. So at rest, nothing moves. */
 .tv #dots i,.tv #dots b{transition:none;animation:none!important}.tv #dots .on b{transform:none}.tv.tv #art i{animation:none!important}.tv .sl .lv::before,.tv .livec::before{animation:none}
+/* Prayer ring: green, then red for the last 20 minutes */
+.ring .go{stroke:#30d158}.ring.soon .go{stroke:#ff453a}.light .ring .go{stroke:#1f9d45}.light .ring.soon .go{stroke:#d70015}
+#info span{font-size:1.08rem}
 /* Opening an app */
 #zoom{position:fixed;inset:0;z-index:15;visibility:hidden;display:grid;place-items:center;overflow:hidden}#zoom.on{visibility:visible}#zoom .pl8{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transform-origin:0 0;transform:scale(8.02);will-change:transform}#zoom svg{position:relative;width:24rem;height:14rem;stroke:none;will-change:transform}#zoom.wait svg{animation:pulse 1.8s .9s infinite}
 /* Playing */
-#art{position:relative}#art i{display:none;position:absolute;bottom:1.25rem;width:.32rem;height:1.600rem;border-radius:1rem;background:currentColor;transform-origin:50% 100%;transform:scaleY(.3)}.on #art svg{display:none}.on #art i{display:block;animation:eq 1.1s ease-in-out infinite alternate}
+#art{position:relative}#art i{display:none;position:absolute;bottom:.95rem;width:.32rem;height:1.600rem;border-radius:1rem;background:currentColor;transform-origin:50% 100%;transform:scaleY(.3)}.on #art svg{display:none}.on #art i{display:block;animation:eq 1.1s ease-in-out infinite alternate}
 @keyframes eq{0%{transform:scaleY(.25)}40%{transform:scaleY(.9)}70%{transform:scaleY(.45)}to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style></head><body>
 <canvas id="c" aria-hidden="true"></canvas>
-<div id="vol" aria-hidden="true"><div class="cap"><div class="fl"></div><span></span><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w1" d="M15.500 9a4.200 4.200 0 0 1 0 6"/><path class="w2" d="M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></div></div><div id="zoom" aria-hidden="true"></div><div id="app"><div id="panel"><header><div id="clk"><div id="time"></div><div id="date"></div></div><nav class="glass"></nav><button id="cityb" data-v="city"></button></header><main id="main"></main></div>
+<div id="zoom" aria-hidden="true"></div><div id="app"><div id="panel"><header><div id="clk"><div id="time"></div><div id="date"></div></div><nav class="glass"></nav><button id="cityb" data-v="city"></button></header><main id="main"></main></div>
 <div id="bar" class="glass"><div id="art"></div><div id="info"><strong></strong><span></span></div>
 <button class="c" id="pv" aria-label="Previous station"><svg viewBox="0 0 24 24"><path class="fill" d="M19 6.200v11.600c0 .8-.9 1.300-1.600.8L9 13v4.500a1 1 0 0 1-1 1H6.500a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H8a1 1 0 0 1 1 1V11l8.400-5.600c.7-.5 1.600 0 1.600.8z"/></svg></button>
 <button class="c" id="pp"><svg viewBox="0 0 24 24"><path class="fill pl" d="M7.500 5.200v13.600c0 .9 1 1.500 1.800 1l10.700-6.800c.7-.5.7-1.500 0-2L9.300 4.200c-.8-.5-1.800.1-1.800 1z"/><path class="fill pa" d="M7 5h3.400v14H7zM13.600 5H17v14h-3.400z"/></svg></button>
@@ -187,9 +186,11 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 function launch(i){const[n,u,p]=APPS[i];if(window.TV){if(n=='AirPlay')return toast('On your iPhone, open Control Center, tap Screen Mirroring and pick this TV');zoom(i);setTimeout(()=>TV.open(n),230);return}const tv=/AFT|Silk/.test(navigator.userAgent);if(!tv)return SITE[n]||u?void window.open(SITE[n]||u,'_blank','noopener'):toast(n+' opens on the TV');
  if(!p)return toast(n+" will open once the home screen app is installed");location.href=p=='web'?u:`intent://${u.slice(8)}#Intent;scheme=https;package=${p};S.browser_fallback_url=${encodeURIComponent(u)};end`}
 // The tile grows to fill the screen while the app starts
-let zT;function zoom(i,from){const a=APPS[i],z=$('zoom'),t=from||pane().querySelector(`[data-app="${i}"]`),b=t&&t.getBoundingClientRect(),W=innerWidth,H=innerHeight;quiet(9e3);z.innerHTML=`<div class="pl8" style="background:${a[3]}"></div>${a[4]}`;z.className='on';clearTimeout(zT);zT=setTimeout(unzoom,8e3);
- if(b){const o={duration:230,easing:'cubic-bezier(.3,.7,.2,1)'};mo(z.firstChild,[{transform:`translate3d(${b.left}px,${b.top}px,0) scale(${b.width*8/W},${b.height*8/H})`},{transform:'scale(8.02)'}],o);mo(z.lastElementChild,[{transform:`translate3d(${b.left+b.width/2-W/2}px,${b.top+b.height/2-H/2}px,0) scale(${from?.4:.6})`},{transform:'none'}],o)}setTimeout(()=>z.classList.add('wait'),240)}
-function unzoom(keep){clearTimeout(zT);const z=$('zoom');if(z.className){z.className='';z.innerHTML=''}if(!keep)quiet(0)}
+let zT,wT,last=null;function zoom(i,from){last={i,hero:!!from};window.TV?.plate?.(from?4:view=='home'&&i<4?i:5);const a=APPS[i],z=$('zoom'),t=from||pane().querySelector(`[data-app="${i}"]`),b=t&&t.getBoundingClientRect(),W=innerWidth,H=innerHeight;quiet(9e3);z.innerHTML=`<div class="pl8" style="background:${a[3]}"></div>${a[4]}`;z.className='on';clearTimeout(zT);zT=setTimeout(unzoom,8e3);
+ if(b){const o={duration:230,easing:'cubic-bezier(.3,.7,.2,1)'};mo(z.firstChild,[{transform:`translate3d(${b.left}px,${b.top}px,0) scale(${b.width*8/W},${b.height*8/H})`},{transform:'scale(8.02)'}],o);mo(z.lastElementChild,[{transform:`translate3d(${b.left+b.width/2-W/2}px,${b.top+b.height/2-H/2}px,0) scale(${from?.4:.6})`},{transform:'none'}],o)}clearTimeout(wT);wT=setTimeout(()=>z.classList.add('wait'),240)}
+// Leaving an app plays outside this page (Leaving.java): the TV is too busy then for a page to animate smoothly
+const cameFrom=()=>last&&(last.hero?hero:pane().querySelector(`[data-app="${last.i}"]`))||pane().querySelector('.app');
+function unzoom(keep){window.TV?.plate?.(-1);clearTimeout(zT);clearTimeout(wT);const z=$('zoom');if(z.className){z.className='';z.innerHTML=''}if(!keep)quiet(0)}
 const appBtn=(a,i)=>`<button class="tile app" data-app="${i}" aria-label="${a[0]}" style="background:${a[3]}">${a[4]}</button>`;
 const clk=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 // The big tile: slides that change every 10 seconds, or with left and right
@@ -224,7 +225,7 @@ function matchTile(){const g=favs[0]||games&&games[0];if(!g)return`<button class
 const V={
 home(){const n=next(),C=2*Math.PI*46,pc=n?Math.min(1,Math.max(0,(nowH()-n.from)/(n.t-n.from))):0;
  return`<div class="row1"><i id="slot"></i>
- <button class="tile" data-v="${n?'prayer':'city'}">${n?`<span class="lbl">Next prayer</span><span class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="currentColor" opacity=".16"/><circle cx="50" cy="50" r="46" stroke="currentColor" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg><div>${n.n}<b>${left(n)}</b></div></span><span class="sub" style="text-align:center">${fmt(n.t)}</span>`:`<span class="lbl">Next prayer</span><span style="margin:auto 0;font-size:1.6rem;font-weight:500;line-height:1.25">Set your city to see prayer times</span>`}</button>
+ <button class="tile" data-v="${n?'prayer':'city'}">${n?`<span class="lbl">Next prayer</span><span class="ring${(n.t-nowH())*60<=20?' soon':''}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="currentColor" opacity=".16"/><circle class="go" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}"/></svg><div>${n.n}<b>${left(n)}</b></div></span><span class="sub" style="text-align:center">${fmt(n.t)}</span>`:`<span class="lbl">Next prayer</span><span style="margin:auto 0;font-size:1.6rem;font-weight:500;line-height:1.25">Set your city to see prayer times</span>`}</button>
  <button class="tile" data-v="${place?'weather':'city'}">${wx?`<span class="lbl">${esc(place.name)}</span><span class="num" style="margin:auto 0 0;font-size:6rem">${wx.t}°</span><span style="font-weight:500;font-size:1.35rem;margin-top:.5rem">${wx.w}</span><span class="sub">High ${wx.d[0][2]}°, low ${wx.d[0][3]}°</span>`:`<span class="lbl">Weather</span><span style="margin:auto 0;font-size:1.6rem;font-weight:500;line-height:1.25">${place?'Weather is loading':'Set your city to see the weather'}</span>`}</button></div>
  <div class="h"><h2>Apps</h2><button data-v="apps">See all</button></div><div class="row2"><div class="apps">${APPS.slice(0,4).map(appBtn).join('')}</div>${matchTile()}</div>`},
 apps(){return`<h1>On your TV</h1><div class="ag" style="flex:2">${APPS.slice(0,8).map(appBtn).join('')}</div><h1 style="margin-top:1.500rem">Download again</h1><div class="ag" style="flex:1">${APPS.slice(8).map((a,i)=>appBtn(a,i+8)).join('')}</div>`},
@@ -253,10 +254,9 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(TVB&
 // Called by the TV app: Home pressed, another app opened, Back and Select on the remote
 // Home comes back already drawn (see tvHidden). Fire TV is busiest right now, so everything else waits a second.
 const first=()=>(pane().querySelector('.app')||pane().querySelector('button')||document.querySelector('nav button')).focus({preventScroll:true});
-let rT;function tvShown(home){quiet(1200);unzoom(1);if(home&&view!='home'){show('home',0);first()}else if(home||!document.activeElement.matches('button,input')){const f=pane().querySelector('.app');if(document.activeElement!=f)first()}auto();
- clearTimeout(rT);rT=setTimeout(()=>{if(Date.now()-wxAt>6e5)weather();if(Date.now()-gAt>6e4)matches();if(Date.now()-feedAt>12e5)feed()},2500)}
-let vl=-1;function tvVolume(v,m){const b=$('vol'),z=m?0:v,c=b.classList;b.querySelector('.fl').style.transform=`translate3d(0,${100-z}%,0)`;b.querySelector('span').textContent=z;c.toggle('dk',z>13);c.toggle('tp',z>91);c.toggle('mu',!z);c.toggle('a1',z>0);c.toggle('a2',z>45);if(c.contains('on')&&z==vl&&(z==0||z==100))mo(b.firstChild,[{transform:'none'},{transform:`translate3d(0,${z?-.8:.8}rem,0) scale(.97,1.025)`},{transform:'none'}],{duration:260,easing:'ease-out'});vl=z;c.add('on');clearTimeout(tvVolume.t);tvVolume.t=setTimeout(()=>c.remove('on'),1700)}
-function tvHidden(){clearTimeout(rT);clearTimeout(sT);$('vol').classList.remove('on');if(view!='home')show('home',0);unzoom();first();quiet(1e9);$('toast').classList.remove('on');if(want)stop()}
+let rT;function tvShown(home){quiet(1200);unzoom(1);if(home&&view!='home'){show('home',0);first()}else if(!document.activeElement.matches('button,input')||home&&!pane().contains(document.activeElement))(cameFrom()||document.querySelector('nav button')).focus({preventScroll:true});auto();later()}
+function later(){clearTimeout(rT);rT=setTimeout(()=>{if(Date.now()-wxAt>6e5)weather();if(Date.now()-gAt>6e4)matches();if(Date.now()-feedAt>12e5)feed()},2500)}
+function tvHidden(){clearTimeout(rT);clearTimeout(sT);if(view!='home')show('home',0);if($('zoom').className)cameFrom().focus({preventScroll:true});else first();unzoom();quiet(1e9);$('toast').classList.remove('on');if(want)stop()}
 function tvBack(){if(view!='home')show('home',0);else pane().querySelector('.app')?.focus()}
 function tvSelect(){const a=document.activeElement;if(a.matches('button,input')){mo(a,[{transform:'none'},{transform:'scale(.94)',offset:.35},{transform:'none'}],{duration:240,easing:'ease-out',composite:'add'});a.click()}else (pane().querySelector('.app')||pane().querySelector('button')||document.querySelector('nav button')).focus()}
 // Live data

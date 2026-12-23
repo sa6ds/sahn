@@ -41,6 +41,8 @@ public class HomeService extends AccessibilityService {
     WindowManager wm;
     WindowManager.LayoutParams lp;
     Page page;
+    Leaving leaving;
+    VolumeBar bar;
     boolean added, showing;
     long homeAt;
     float drawn = -1;
@@ -91,10 +93,12 @@ public class HomeService extends AccessibilityService {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         page = new Page(this);
         page.resting = true;
+        leaving = new Leaving(this, wm);
         lp = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.OPAQUE);
         lp.alpha = 0; // hidden means see-through, not gone: the last picture is kept, so Home shows at once
         attach();
+        try { bar = new VolumeBar(this, wm); } catch (RuntimeException e) { bar = null; }
         IntentFilter f = new IntentFilter(HOME);
         f.addAction(Intent.ACTION_SCREEN_OFF);
         f.addAction(VOLUME);
@@ -106,6 +110,9 @@ public class HomeService extends AccessibilityService {
 
     @Override public boolean onUnbind(Intent intent) {
         unregisterReceiver(homePressed);
+        leaving.drop();
+        if (bar != null) wm.removeViewImmediate(bar);
+        bar = null;
         if (added) wm.removeViewImmediate(page);
         page.destroy();
         added = showing = false;
@@ -136,12 +143,16 @@ public class HomeService extends AccessibilityService {
         }
     }
 
-    // Fire TV's own volume bar is drawn under this window, so the page shows one.
+    // Only on the home screen: everywhere else Fire TV's own bar can be seen.
     void volume(Intent i) {
         if (!showing || i != null && i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", AudioManager.STREAM_MUSIC) != AudioManager.STREAM_MUSIC) return;
+        showVolume();
+    }
+
+    void showVolume() {
         AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
         int max = Math.max(1, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-        page.js("window.tvVolume&&tvVolume(" + a.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max + "," + a.isStreamMute(AudioManager.STREAM_MUSIC) + ")");
+        if (bar != null) bar.show(a.isStreamMute(AudioManager.STREAM_MUSIC) ? 0 : a.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max);
     }
 
     // home: the Home button was pressed, so go back to the page's first view.
@@ -166,6 +177,7 @@ public class HomeService extends AccessibilityService {
         boolean appearing = !showing;
         showing = true;
         if (fade != null) { fade.cancel(); fade = null; }
+        if (appearing) leaving.play(); // before the page shows, so Home doesn't flash first
         lp.alpha = 1;
         setFocusable(true);
         if (appearing || home) page.shown(home);
@@ -176,6 +188,7 @@ public class HomeService extends AccessibilityService {
         page.removeCallbacks(hideNow);
         page.removeCallbacks(settle);
         showing = false;
+        if (bar != null) bar.hide();
         lp.flags = HIDDEN;
         fade = ValueAnimator.ofFloat(1, 0);
         fade.setDuration(180);
@@ -183,7 +196,7 @@ public class HomeService extends AccessibilityService {
             if (showing || !added) return;
             lp.alpha = (Float) a.getAnimatedValue();
             wm.updateViewLayout(page, lp);
-            if (lp.alpha == 0) page.hidden();
+            if (lp.alpha == 0) { leaving.prepare(page, page.plate); page.hidden(); }
         });
         fade.start();
     }

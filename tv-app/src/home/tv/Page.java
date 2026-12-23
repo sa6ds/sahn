@@ -29,6 +29,7 @@ class Page extends FrameLayout {
     static final String HOST = "home.local", START = "https://" + HOST + "/";
     WebView web;
     boolean ready, resting;
+    volatile int plate = -1; // where the app being opened grew from (see Leaving)
 
     Page(Context c) {
         super(c);
@@ -80,6 +81,7 @@ class Page extends FrameLayout {
     }
 
     class Bridge {
+        @JavascriptInterface public void plate(int place) { plate = place; }
         @JavascriptInterface public void open(final String name) { post(() -> Apps.open(getContext(), name)); }
         @JavascriptInterface public void video(final String id) { if (id.matches(ID)) post(() -> Apps.video(getContext(), id)); }
     }
