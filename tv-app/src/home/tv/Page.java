@@ -123,6 +123,9 @@ class Page extends FrameLayout {
         @JavascriptInterface public void bars(final boolean on, final int x, final int y, final boolean light) {
             post(() -> { if (HomeService.running != null) HomeService.running.bars(on, x, y, light); });
         }
+        @JavascriptInterface public void tile(final boolean on, final int x, final int y) {
+            post(() -> { if (HomeService.running != null) HomeService.running.tile(on, x, y); });
+        }
         @JavascriptInterface public void open(final String name) { post(() -> Apps.open(getContext(), name)); }
         @JavascriptInterface public void video(final String id) { if (id.matches(ID)) post(() -> Apps.video(getContext(), id)); }
     }

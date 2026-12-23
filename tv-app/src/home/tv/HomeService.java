@@ -41,7 +41,7 @@ public class HomeService extends AccessibilityService {
     Page page;
     Leaving leaving;
     VolumeBar bar;
-    Equalizer bars;
+    Equalizer bars, tile;
     Notice notice;
     Reminders reminders;
     boolean added, showing;
@@ -90,7 +90,7 @@ public class HomeService extends AccessibilityService {
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.OPAQUE);
         lp.alpha = 0; // hidden means see-through, not gone: the last picture is kept, so Home shows at once
         attach();
-        try { bars = new Equalizer(this, wm); } catch (RuntimeException e) { bars = null; }
+        try { bars = new Equalizer(this, wm, 64, 5, 4, 4, 38); tile = new Equalizer(this, wm, 40, 4, 3, 3, 22); } catch (RuntimeException e) { }
         try { bar = new VolumeBar(this, wm); } catch (RuntimeException e) { bar = null; }
         try { notice = new Notice(this, wm); } catch (RuntimeException e) { notice = null; }
         reminders = new Reminders(this);
@@ -114,6 +114,8 @@ public class HomeService extends AccessibilityService {
         bar = null;
         if (bars != null) wm.removeViewImmediate(bars);
         bars = null;
+        if (tile != null) wm.removeViewImmediate(tile);
+        tile = null;
         if (added) wm.removeViewImmediate(page);
         page.destroy();
         added = showing = false;
@@ -153,6 +155,11 @@ public class HomeService extends AccessibilityService {
     void bars(boolean on, int x, int y, boolean light) {
         if (bars == null) return;
         if (on && showing) bars.show(x, y, light); else bars.hide();
+    }
+
+    void tile(boolean on, int x, int y) {
+        if (tile == null) return;
+        if (on && showing) tile.show(x, y, false); else tile.hide();
     }
 
     void note(String title, String sub, int ms) { if (notice != null) notice.show(title, sub, ms); }
@@ -213,6 +220,7 @@ public class HomeService extends AccessibilityService {
         showing = false;
         if (bar != null) bar.hide();
         if (bars != null) bars.hide();
+        if (tile != null) tile.hide();
         lp.flags = HIDDEN;
         fade = ValueAnimator.ofFloat(1, 0);
         fade.setDuration(180);
