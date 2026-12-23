@@ -4,9 +4,11 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
@@ -19,6 +21,8 @@ class VolumeBar extends View {
     static final int W = 116, H = 500, LEFT = 46, PAD = 16; // pixels on the TV's 1920 x 1080 screen
 
     final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // The same glass as the page: a faint tint, a see-through level and a bright edge that fades around the corner
+    final Shader glass = glass(.45f, 0x3DFFFFFF, 0x14FFFFFF, 0x26FFFFFF), full = glass(.5f, 0xC4FFFFFF, 0xB0FFFFFF, 0xA3FFFFFF), edge = glass(.5f, 0xE6FFFFFF, 0x26FFFFFF, 0xB8FFFFFF);
     final Path capsule = new Path(), speaker = new Path();
     final Runnable leave = () -> slide(0);
     float in, level; // in: 0 is away, 1 is in place. level: what's drawn, on its way to value
@@ -38,6 +42,10 @@ class VolumeBar extends View {
                 HomeService.HIDDEN, PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
         wm.addView(this, lp);
+    }
+
+    static Shader glass(float middle, int from, int mid, int to) {
+        return new LinearGradient(LEFT, PAD, LEFT + W, PAD + H, new int[] {from, mid, to}, new float[] {0, middle, 1}, Shader.TileMode.CLAMP);
     }
 
     void show(int v) {
@@ -79,15 +87,19 @@ class VolumeBar extends View {
 
     @Override protected void onDraw(Canvas c) {
         c.translate((in - 1) * (LEFT + W), 0);
-        fill.setColor(0xF0222630);
+        fill.setColor(0xB01C2440); // keeps the number readable over a bright picture
+        c.drawPath(capsule, fill);
+        fill.setColor(Color.WHITE); fill.setShader(glass);
         c.drawPath(capsule, fill);
         c.save();
         c.clipRect(0, PAD + H * (1 - level / 100), getWidth(), getHeight());
-        fill.setColor(0xFFF6F7F9);
+        fill.setShader(full);
         c.drawPath(capsule, fill);
         c.restore();
-        line.setColor(0x2EFFFFFF); line.setStrokeWidth(2);
+        fill.setShader(null);
+        line.setColor(Color.WHITE); line.setShader(edge); line.setStrokeWidth(2.5f);
         c.drawPath(capsule, line);
+        line.setShader(null);
 
         float x = LEFT + W / 2f;
         text.setColor(level > 91 ? 0xFF14181E : Color.WHITE);

@@ -14,7 +14,7 @@ The whole screen is one HTML file, shown by a small Android app when you press H
 - **Movies:** story, scores, cast and trailer, plus a note when a movie comes out to stream.
 - **Free live TV:** the sports, movies and news on now. Press one to open it in Pluto TV.
 - **Quran:** up to six reciters, picked from a long list of stations, with a daily verse and a sleep timer. It switches to Surah Al-Kahf on Fridays.
-- **Prayer times:** a countdown ring, reminders over any app, an optional adhan, and Ramadan countdowns.
+- **Prayer times:** the whole day drawn as one sky, with the sun or moon where it is now, a countdown, reminders over any app, an optional adhan, and Ramadan countdowns.
 - **Matches:** next games, league tables, and goal alerts over any app.
 - **Look:** Liquid Glass panels over a soft wallpaper. The colors follow the time of day and the weather, and turn warmer after Isha.
 
