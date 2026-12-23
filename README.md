@@ -18,7 +18,13 @@ A home screen for Fire TV: apps, prayer times, Quran radio, weather, matches, an
 | ![Matches, day](screenshots/matches-day.jpg) | ![Matches, night](screenshots/matches-night.jpg) |
 | ![Weather, day](screenshots/weather-day.jpg) | ![Weather, night](screenshots/weather-night.jpg) |
 
-Sample city and clock times.
+| Movie page | Free channels on now |
+| --- | --- |
+| ![Movie page](screenshots/movie-page.jpg) | ![On now](screenshots/on-now.jpg) |
+
+![Team page](screenshots/team-page.jpg)
+
+Sample city and clock times. Some screenshots are older than the current design.
 
 ## Set up
 
@@ -35,5 +41,5 @@ Nothing animates while the screen is idle, there is no live blur on the TV, and 
 ## Credits
 
 - The Home button method comes from FireFrame (MIT, see `tv-app/LICENSE-FireFrame.txt`).
-- Shows: TVmaze. Movies: Apple's top movies feed. Matches: ESPN. Live video and highlights: YouTube.
+- Shows: TVmaze. Movies in theaters: Rotten Tomatoes and Fandango, with Apple's top movies feed as a fallback. Free channels: Pluto TV. Matches and tables: ESPN. Live video and highlights: YouTube.
 - App names and logos belong to their owners.

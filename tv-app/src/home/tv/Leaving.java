@@ -14,7 +14,7 @@ import android.widget.ImageView;
  * stays smooth. Closing a window with an exit animation is done by the system from a finished picture.
  */
 class Leaving {
-    static final int[] STYLES = {R.style.Leave_tile0, R.style.Leave_tile1, R.style.Leave_tile2, R.style.Leave_tile3, R.style.Leave_hero, R.style.Leave_center};
+    static final int[] STYLES = {R.style.Leave_tile0, R.style.Leave_tile1, R.style.Leave_tile2, R.style.Leave_tile3, R.style.Leave_tile4, R.style.Leave_tile5, R.style.Leave_center, R.style.Leave_hero, R.style.Leave_center};
 
     final WindowManager wm;
     final ImageView view;

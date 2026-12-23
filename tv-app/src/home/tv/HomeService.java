@@ -33,8 +33,6 @@ public class HomeService extends AccessibilityService {
     static final String VOLUME = "android.media.VOLUME_CHANGED_ACTION", MUTE = "android.media.STREAM_MUTE_CHANGED_ACTION";
 
     static HomeService running;
-    long lastPress;
-    int presses;
     static long pausedUntil, ignoreHomeUntil;
     static boolean forSettings, settingsShown;
 
@@ -44,6 +42,8 @@ public class HomeService extends AccessibilityService {
     Leaving leaving;
     VolumeBar bar;
     Equalizer bars;
+    Notice notice;
+    Reminders reminders;
     boolean added, showing;
     long homeAt;
     float drawn = -1;
@@ -52,21 +52,11 @@ public class HomeService extends AccessibilityService {
 
     final BroadcastReceiver homePressed = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { if (page != null) page.js("window.tvHidden&&tvHidden()"); return; }
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { if (page != null) page.js("window.tvHidden&&tvHidden()"); if (reminders != null) reminders.quiet(); return; }
             if (VOLUME.equals(i.getAction()) || MUTE.equals(i.getAction())) { volume(i); return; }
             long now = SystemClock.elapsedRealtime();
             if (now < ignoreHomeUntil) return;
-            if (HOME.equals(i.getAction())) { // three quick presses: Amazon's home screen, until Home is pressed again
-                presses = now - lastPress < 1800 ? presses + 1 : 1;
-                lastPress = now;
-                if (presses >= 3) {
-                    presses = 0;
-                    pause(false);
-                    pausedUntil = now + 12 * 3600000L;
-                    Toast.makeText(c, "Press Home to go back to your home screen", Toast.LENGTH_LONG).show();
-                    return;
-                }
-            }
+            if (reminders != null) reminders.quiet();
             pausedUntil = 0;
             cover(true);
         }
@@ -101,6 +91,8 @@ public class HomeService extends AccessibilityService {
         attach();
         try { bars = new Equalizer(this, wm); } catch (RuntimeException e) { bars = null; }
         try { bar = new VolumeBar(this, wm); } catch (RuntimeException e) { bar = null; }
+        try { notice = new Notice(this, wm); } catch (RuntimeException e) { notice = null; }
+        reminders = new Reminders(this);
         IntentFilter f = new IntentFilter(HOME);
         f.addAction(Intent.ACTION_SCREEN_OFF);
         f.addAction(VOLUME);
@@ -113,6 +105,9 @@ public class HomeService extends AccessibilityService {
     @Override public boolean onUnbind(Intent intent) {
         unregisterReceiver(homePressed);
         leaving.drop();
+        reminders.end();
+        if (notice != null) wm.removeViewImmediate(notice);
+        notice = null;
         if (bar != null) wm.removeViewImmediate(bar);
         bar = null;
         if (bars != null) wm.removeViewImmediate(bars);
@@ -158,6 +153,21 @@ public class HomeService extends AccessibilityService {
         if (on && showing) bars.show(x, y, light); else bars.hide();
     }
 
+    void note(String title, String sub, int ms) { if (notice != null) notice.show(title, sub, ms); }
+
+    void stopRadio() { if (page != null) page.js("window.stop&&want&&stop()"); }
+
+    // Amazon's home screen, from Settings, until Home is pressed.
+    void amazonHome() {
+        pause(false);
+        pausedUntil = SystemClock.elapsedRealtime() + 12 * 3600000L;
+        Toast.makeText(this, "Press Home to go back to your home screen", Toast.LENGTH_LONG).show();
+        Apps.start(this, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
+    }
+
+    // If the page can't start, don't leave the TV on a blank screen.
+    final Runnable checkAlive = () -> { if (showing && page != null && !page.alive) amazonHome(); };
+
     void showVolume() {
         AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
         int max = Math.max(1, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
@@ -172,10 +182,12 @@ public class HomeService extends AccessibilityService {
         // Amazon's home screen is busy opening right now. Give it a moment before moving it out of the way.
         page.removeCallbacks(settle);
         page.postDelayed(settle, 900);
+        page.removeCallbacks(checkAlive);
+        if (!page.alive) page.postDelayed(checkAlive, 25000);
     }
 
     final Runnable settle = () -> {
-        if (showing) Apps.start(this, new Intent(this, MainActivity.class).putExtra("auto", true).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        if (showing && !switching()) Apps.start(this, new Intent(this, MainActivity.class).putExtra("auto", true).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
     };
 
     void show() { show(false); }
@@ -217,6 +229,39 @@ public class HomeService extends AccessibilityService {
         drawn = lp.alpha;
         lp.flags = flags;
         wm.updateViewLayout(page, lp);
+    }
+
+    // Only Amazon's apps may change the TV's input. So open Amazon's home screen behind the page, and
+    // press Inputs and then the port there.
+    long switchUntil, pressedInputs;
+
+    boolean switching() { return SystemClock.elapsedRealtime() < switchUntil; }
+
+    void openInput(String port) {
+        long now = SystemClock.elapsedRealtime();
+        switchUntil = now + 7000;
+        ignoreHomeUntil = now + 2000;
+        pressedInputs = 0;
+        page.removeCallbacks(settle);
+        performGlobalAction(GLOBAL_ACTION_HOME);
+        page.postDelayed(() -> pressInput(port.toLowerCase()), 250);
+    }
+
+    void pressInput(String port) {
+        long now = SystemClock.elapsedRealtime();
+        if (!showing) { switchUntil = 0; return; }
+        if (!switching()) { amazonHome(); return; } // couldn't find it: leave Amazon's home screen open
+        for (AccessibilityWindowInfo w : getWindows()) {
+            AccessibilityNodeInfo root = w.getRoot();
+            if (root == null || !AMAZON_HOME.contentEquals(root.getPackageName())) continue;
+            AccessibilityNodeInfo tile = find(root, port);
+            if (tile != null && tile.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { switchUntil = now + 4000; page.postDelayed(() -> switchUntil = 0, 4000); return; }
+            if (now - pressedInputs > 1200) {
+                AccessibilityNodeInfo tab = find(root, "inputs");
+                if (tab != null) { tab.performAction(AccessibilityNodeInfo.ACTION_FOCUS); tab.performAction(AccessibilityNodeInfo.ACTION_CLICK); pressedInputs = now; }
+            }
+        }
+        page.postDelayed(() -> pressInput(port), 120);
     }
 
     // For 5 seconds after Home, Fire TV holds back apps opened by anyone but Amazon. So press the

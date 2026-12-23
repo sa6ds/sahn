@@ -4,6 +4,8 @@
     <style name="Leave_tile1"><item name="android:windowExitAnimation">@anim/leave_tile1</item></style>
     <style name="Leave_tile2"><item name="android:windowExitAnimation">@anim/leave_tile2</item></style>
     <style name="Leave_tile3"><item name="android:windowExitAnimation">@anim/leave_tile3</item></style>
+    <style name="Leave_tile4"><item name="android:windowExitAnimation">@anim/leave_tile4</item></style>
+    <style name="Leave_tile5"><item name="android:windowExitAnimation">@anim/leave_tile5</item></style>
     <style name="Leave_hero"><item name="android:windowExitAnimation">@anim/leave_hero</item></style>
     <style name="Leave_center"><item name="android:windowExitAnimation">@anim/leave_center</item></style>
 </resources>
