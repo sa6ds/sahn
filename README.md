@@ -1,9 +1,24 @@
 # Claude TV Screen
 
+![The home screen at night](screenshots/home-night.jpg)
+
 A home screen for Fire TV: apps, prayer times, Quran radio, weather, matches, and slides with what to watch, highlights, and Makkah and Madinah live. Light by day, dark by night.
 
 - `index.html` is the whole screen. It also opens in a normal browser.
 - `tv-app/` is the small Android app that shows it when you press Home on the remote.
+
+## Gallery
+
+| Day | Night |
+| --- | --- |
+| ![Home, day](screenshots/home-day.jpg) | ![Home, night](screenshots/home-night.jpg) |
+| ![Apps, day](screenshots/apps-day.jpg) | ![Apps, night](screenshots/apps-night.jpg) |
+| ![Quran radio, day](screenshots/quran-day.jpg) | ![Quran radio, night](screenshots/quran-night.jpg) |
+| ![Prayer times, day](screenshots/prayer-day.jpg) | ![Prayer times, night](screenshots/prayer-night.jpg) |
+| ![Matches, day](screenshots/matches-day.jpg) | ![Matches, night](screenshots/matches-night.jpg) |
+| ![Weather, day](screenshots/weather-day.jpg) | ![Weather, night](screenshots/weather-night.jpg) |
+
+Sample city and clock times.
 
 ## Set up
 
