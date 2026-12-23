@@ -21,9 +21,7 @@ final class Apps {
         PACKAGES.put("Internet", "com.amazon.cloud9");
         PACKAGES.put("Appstore", "com.amazon.venezia");
         PACKAGES.put("Hulu", "com.hulu.plus");
-        PACKAGES.put("HBO Max", "com.hbo.hbonow");
         PACKAGES.put("Disney+", "com.disney.disneyplus");
-        PACKAGES.put("Sling", "com.sling");
     }
 
     static void open(Context c, String name) {
