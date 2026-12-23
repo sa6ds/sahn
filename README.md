@@ -1,8 +1,10 @@
-# Claude TV Screen
+# Sahn
 
-![The home screen by day](screenshots/home-day.jpg)
+[![Watch the 30-second demo](screenshots/demo.jpg)](demo/sahn.mp4)
 
-A calm, fast home screen for Fire TV that replaces Amazon's. No ads and no sponsored rows: just your apps, prayer times, Quran radio, weather, your teams, and what's worth watching.
+*Press the picture for the 30-second demo.*
+
+Sahn is Arabic for the open courtyard at the center of a mosque or a home. It's a calm, fast home screen for Fire TV that replaces Amazon's. No ads and no sponsored rows: just your apps, prayer times, Quran radio, weather, your teams, and what's worth watching.
 
 The whole screen is one HTML file, shown by a small Android app when you press Home. There are no accounts, no API keys and no server.
 
