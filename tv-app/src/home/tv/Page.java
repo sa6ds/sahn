@@ -37,6 +37,8 @@ import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
@@ -47,12 +49,16 @@ import org.json.JSONObject;
 class Page extends FrameLayout {
     static final String HOST = "home.local", START = "https://" + HOST + "/";
     WebView web;
-    boolean ready, resting;
+    boolean ready;
+    volatile boolean resting; // another app is in front
+    final Store store;
     volatile boolean alive; // the page's own code has started
     volatile int plate = -1; // where the app being opened grew from (see Leaving)
 
     Page(Context c) {
         super(c);
+        store = new Store(c);
+        Apps.refresh(c);
         setBackgroundColor(0xFF0C0F13);
         make();
     }
@@ -81,7 +87,11 @@ class Page extends FrameLayout {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; } // never leaves the page
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                return HOST.equals(r.getUrl().getHost()) ? local(r.getUrl()) : null;
+                String host = r.getUrl().getHost();
+                if (HOST.equals(host)) return local(r.getUrl());
+                // The fonts never change, so the page doesn't wait for the internet to start
+                if ("fonts.googleapis.com".equals(host) || "fonts.gstatic.com".equals(host)) return font(r.getUrl().toString(), host.endsWith("gstatic.com"));
+                return null;
             }
             @Override public void onPageFinished(WebView v, String url) { // also called when the page only switches views
                 if (ready) return;
@@ -102,8 +112,9 @@ class Page extends FrameLayout {
 
     class Bridge {
         @JavascriptInterface public void alive() { alive = true; }
-        @JavascriptInterface public String installed() { return Apps.installed(getContext()); }
-        @JavascriptInterface public String inputs() { return Apps.inputs(getContext()); }
+        @JavascriptInterface public boolean resting() { return resting; }
+        @JavascriptInterface public String installed() { String s = Apps.known; return s != null ? s : Apps.installed(getContext()); }
+        @JavascriptInterface public String inputs() { String s = Apps.ports; return s != null ? s : Apps.inputs(getContext()); }
         @JavascriptInterface public void find(final String name) { post(() -> Apps.find(getContext(), name)); }
         @JavascriptInterface public void plan(final String j) { post(() -> { if (HomeService.running != null && HomeService.running.reminders != null) HomeService.running.reminders.plan(j); }); }
         @JavascriptInterface public void follow(final String j) { post(() -> { if (HomeService.running != null && HomeService.running.reminders != null) HomeService.running.reminders.follow(j); }); }
@@ -123,13 +134,26 @@ class Page extends FrameLayout {
         try {
             if (path == null || path.equals("/")) return ok("text/html", read(getContext().getAssets().open("index.html")));
             if (path.equals("/settings.json")) return ok("application/json", read(getContext().getAssets().open("settings.json")));
-            if (path.equals("/live.json")) return ok("application/json", live());
-            if (path.equals("/find.json")) return ok("application/json", find(u.getQueryParameter("q")));
-            if (path.equals("/img")) return ok("image/jpeg", image(u.getQueryParameter("u"), u.getQueryParameter("w")));
-            if (path.equals("/theaters.json")) return ok("application/json", theaters());
-            if (path.equals("/film.json")) return ok("application/json", film(u.getQueryParameter("u")));
-            if (path.equals("/onnow.json")) return ok("application/json", onNow());
-            if (path.equals("/icon")) return ok("image/png", icon(u.getQueryParameter("p")));
+            if (path.equals("/live.json")) return later("application/json", Store.LISTS, "live", 10 * Store.MINUTE, 0, this::live);
+            if (path.equals("/find.json")) {
+                String q = u.getQueryParameter("q");
+                boolean trailer = q != null && q.endsWith(" official trailer"); // highlights are new every match, trailers stay
+                return later("application/json", Store.LISTS, "find " + q, trailer ? 72 * Store.HOUR : 20 * Store.MINUTE, 0, () -> find(q));
+            }
+            if (path.equals("/img")) {
+                String from = u.getQueryParameter("u"), w = u.getQueryParameter("w");
+                return later("image/jpeg", Store.PICTURES, "img " + w + " " + from, Store.FOREVER, 0, () -> image(from, w));
+            }
+            if (path.equals("/theaters.json")) return later("application/json", Store.LISTS, "theaters", 3 * Store.HOUR, 72 * Store.HOUR, this::theaters);
+            if (path.equals("/film.json")) {
+                String page = u.getQueryParameter("u");
+                return later("application/json", Store.LISTS, "film " + page, 20 * Store.HOUR, 96 * Store.HOUR, () -> film(page));
+            }
+            if (path.equals("/onnow.json")) return later("application/json", Store.LISTS, "onnow", 10 * Store.MINUTE, 2 * Store.HOUR, this::onNow);
+            if (path.equals("/icon")) {
+                String p = u.getQueryParameter("p");
+                return later("image/png", Store.PICTURES, "icon " + p + " " + Apps.updated(getContext(), p), Store.FOREVER, 0, () -> icon(p));
+            }
         } catch (IOException | RuntimeException e) { /* not there */ }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
     }
@@ -138,16 +162,27 @@ class Page extends FrameLayout {
         return new WebResourceResponse(type, "utf-8", 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(b));
     }
 
+    WebResourceResponse later(String type, ExecutorService line, String key, long fresh, long stale, Callable<byte[]> make) {
+        String keep = type.startsWith("image/") ? "max-age=604800" : "no-store";
+        return new WebResourceResponse(type, "utf-8", 200, "OK", Collections.singletonMap("Cache-Control", keep), new Store.Later(line, () -> store.keep(key, fresh, stale, make)));
+    }
+
+    WebResourceResponse font(String url, boolean file) {
+        Map<String, String> h = new HashMap<>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Cache-Control", "max-age=31536000");
+        return new WebResourceResponse(file ? "font/woff2" : "text/css", file ? null : "utf-8", 200, "OK", h,
+                new Store.Later(Store.PICTURES, () -> store.keep("font " + url, file ? Store.FOREVER : 720 * Store.HOUR, Store.FOREVER, () -> get(url))));
+    }
+
     static byte[] get(String url) throws IOException {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(6000);
         h.setReadTimeout(8000);
         h.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0 Safari/537.36");
         h.setRequestProperty("Accept-Language", "en");
-        try {
-            if (h.getResponseCode() != 200) throw new IOException("status " + h.getResponseCode());
-            return read(h.getInputStream());
-        } finally { h.disconnect(); }
+        if (h.getResponseCode() != 200) { h.disconnect(); throw new IOException("status " + h.getResponseCode()); }
+        try (InputStream i = h.getInputStream()) { return read(i); } // left open for the next one from the same place
     }
 
     // Today's live video from each mosque's official channel.
@@ -368,6 +403,7 @@ class Page extends FrameLayout {
 
     void shown(boolean home) {
         resting = false;
+        Apps.refresh(getContext());
         web.onResume();
         web.requestFocus();
         if (ready) js("window.tvShown&&tvShown(" + home + ")");

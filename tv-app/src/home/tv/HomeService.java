@@ -53,6 +53,7 @@ public class HomeService extends AccessibilityService {
     final BroadcastReceiver homePressed = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { if (page != null) page.js("window.tvHidden&&tvHidden()"); if (reminders != null) reminders.quiet(); return; }
+            if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { if (showing && page != null) page.shown(false); return; }
             if (VOLUME.equals(i.getAction()) || MUTE.equals(i.getAction())) { volume(i); return; }
             long now = SystemClock.elapsedRealtime();
             if (now < ignoreHomeUntil) return;
@@ -95,6 +96,7 @@ public class HomeService extends AccessibilityService {
         reminders = new Reminders(this);
         IntentFilter f = new IntentFilter(HOME);
         f.addAction(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(VOLUME);
         f.addAction(MUTE);
         registerReceiver(homePressed, f);

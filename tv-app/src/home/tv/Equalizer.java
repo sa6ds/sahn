@@ -11,7 +11,7 @@ import android.view.WindowManager;
 
 /** The moving bars in the player. In their own tiny window, because anything moving inside the page makes the TV redraw the whole screen. */
 class Equalizer extends View {
-    static final int SIZE = 48, BARS = 4, WIDE = 6, GAP = 5, TALL = 32;
+    static final int SIZE = 64, BARS = 4, WIDE = 7, GAP = 6, TALL = 38;
     static final double[] SPEED = {5.1, 6.7, 5.9, 7.6}, SPEED2 = {8.3, 4.4, 9.7, 3.8};
 
     final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);

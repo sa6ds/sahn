@@ -43,6 +43,19 @@ final class Apps {
     }
 
     // Every app on this TV that can be opened: name and package.
+    // What's installed and plugged in, looked up on the side so the page never waits for it.
+    static volatile String known, ports;
+
+    static void refresh(final Context c) {
+        Store.LISTS.execute(() -> {
+            try { known = installed(c); ports = inputs(c); } catch (RuntimeException e) { /* try again next time */ }
+        });
+    }
+
+    static long updated(Context c, String p) {
+        try { return c.getPackageManager().getPackageInfo(p, 0).lastUpdateTime; } catch (PackageManager.NameNotFoundException | RuntimeException e) { return 0; }
+    }
+
     static String installed(Context c) {
         PackageManager pm = c.getPackageManager();
         JSONArray o = new JSONArray();
