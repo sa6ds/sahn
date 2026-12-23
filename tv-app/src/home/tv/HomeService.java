@@ -43,6 +43,7 @@ public class HomeService extends AccessibilityService {
     Page page;
     Leaving leaving;
     VolumeBar bar;
+    Equalizer bars;
     boolean added, showing;
     long homeAt;
     float drawn = -1;
@@ -98,6 +99,7 @@ public class HomeService extends AccessibilityService {
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.OPAQUE);
         lp.alpha = 0; // hidden means see-through, not gone: the last picture is kept, so Home shows at once
         attach();
+        try { bars = new Equalizer(this, wm); } catch (RuntimeException e) { bars = null; }
         try { bar = new VolumeBar(this, wm); } catch (RuntimeException e) { bar = null; }
         IntentFilter f = new IntentFilter(HOME);
         f.addAction(Intent.ACTION_SCREEN_OFF);
@@ -113,6 +115,8 @@ public class HomeService extends AccessibilityService {
         leaving.drop();
         if (bar != null) wm.removeViewImmediate(bar);
         bar = null;
+        if (bars != null) wm.removeViewImmediate(bars);
+        bars = null;
         if (added) wm.removeViewImmediate(page);
         page.destroy();
         added = showing = false;
@@ -147,6 +151,11 @@ public class HomeService extends AccessibilityService {
     void volume(Intent i) {
         if (!showing || i != null && i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", AudioManager.STREAM_MUSIC) != AudioManager.STREAM_MUSIC) return;
         showVolume();
+    }
+
+    void bars(boolean on, int x, int y, boolean light) {
+        if (bars == null) return;
+        if (on && showing) bars.show(x, y, light); else bars.hide();
     }
 
     void showVolume() {
@@ -189,6 +198,7 @@ public class HomeService extends AccessibilityService {
         page.removeCallbacks(settle);
         showing = false;
         if (bar != null) bar.hide();
+        if (bars != null) bars.hide();
         lp.flags = HIDDEN;
         fade = ValueAnimator.ofFloat(1, 0);
         fade.setDuration(180);

@@ -82,6 +82,9 @@ class Page extends FrameLayout {
 
     class Bridge {
         @JavascriptInterface public void plate(int place) { plate = place; }
+        @JavascriptInterface public void bars(final boolean on, final int x, final int y, final boolean light) {
+            post(() -> { if (HomeService.running != null) HomeService.running.bars(on, x, y, light); });
+        }
         @JavascriptInterface public void open(final String name) { post(() -> Apps.open(getContext(), name)); }
         @JavascriptInterface public void video(final String id) { if (id.matches(ID)) post(() -> Apps.video(getContext(), id)); }
     }
