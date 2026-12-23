@@ -1,0 +1,10 @@
+# Personal: your city
+settings.json
+# Old calendar sync, no longer used
+calendar*
+tv-share.py
+# Earlier designs, kept on the Mac only
+older/
+tv-app/build/
+.DS_Store
+*.keystore

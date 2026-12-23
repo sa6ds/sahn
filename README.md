@@ -1,0 +1,24 @@
+# Claude TV Screen
+
+A home screen for Fire TV: apps, prayer times, Quran radio, weather, matches, and slides with what to watch, highlights, and Makkah and Madinah live. Light by day, dark by night.
+
+- `index.html` is the whole screen. It also opens in a normal browser.
+- `tv-app/` is the small Android app that shows it when you press Home on the remote.
+
+## Set up
+
+1. Copy `settings.example.json` to `settings.json` and put in your city.
+2. Build: `bash tv-app/build.sh`. It expects a JDK, Android build tools 34 and the android-34 platform in `~/Library/Application Support/android-build`.
+3. Turn on ADB Debugging on the TV, then run `bash tv-app/install.sh TV_ADDRESS`. This also turns on the app's accessibility service, which is how it notices the Home button. Turn ADB Debugging off afterwards.
+
+Press Home three times quickly for Amazon's own home screen.
+
+## Keeping it fast
+
+Nothing animates while the screen is idle, there is no live blur on the TV, and pages and slides stay built in memory. Continuous animation makes the TV redraw the whole screen and slows every button press.
+
+## Credits
+
+- The Home button method comes from FireFrame (MIT, see `tv-app/LICENSE-FireFrame.txt`).
+- Shows: TVmaze. Movies: Apple's top movies feed. Matches: ESPN. Live video and highlights: YouTube.
+- App names and logos belong to their owners.
