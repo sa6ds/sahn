@@ -8,3 +8,5 @@ older/
 tv-app/build/
 .DS_Store
 *.keystore
+# Screenshots for the blog post (they show your city and accounts)
+blog-photos/
