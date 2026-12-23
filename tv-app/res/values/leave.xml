@@ -8,4 +8,25 @@
     <style name="Leave_tile5"><item name="android:windowExitAnimation">@anim/leave_tile5</item></style>
     <style name="Leave_hero"><item name="android:windowExitAnimation">@anim/leave_hero</item></style>
     <style name="Leave_center"><item name="android:windowExitAnimation">@anim/leave_center</item></style>
+    <style name="Leave_widgets0"><item name="android:windowExitAnimation">@anim/leave_widgets0</item></style>
+    <style name="Leave_widgets1"><item name="android:windowExitAnimation">@anim/leave_widgets1</item></style>
+    <style name="Leave_widgets2"><item name="android:windowExitAnimation">@anim/leave_widgets2</item></style>
+    <style name="Leave_widgets3"><item name="android:windowExitAnimation">@anim/leave_widgets3</item></style>
+    <style name="Leave_widgets4"><item name="android:windowExitAnimation">@anim/leave_widgets4</item></style>
+    <style name="Leave_widgets5"><item name="android:windowExitAnimation">@anim/leave_widgets5</item></style>
+    <style name="Leave_widgets_hero"><item name="android:windowExitAnimation">@anim/leave_widgets_hero</item></style>
+    <style name="Leave_lock0"><item name="android:windowExitAnimation">@anim/leave_lock0</item></style>
+    <style name="Leave_lock1"><item name="android:windowExitAnimation">@anim/leave_lock1</item></style>
+    <style name="Leave_lock2"><item name="android:windowExitAnimation">@anim/leave_lock2</item></style>
+    <style name="Leave_lock3"><item name="android:windowExitAnimation">@anim/leave_lock3</item></style>
+    <style name="Leave_lock4"><item name="android:windowExitAnimation">@anim/leave_lock4</item></style>
+    <style name="Leave_lock5"><item name="android:windowExitAnimation">@anim/leave_lock5</item></style>
+    <style name="Leave_lock_hero"><item name="android:windowExitAnimation">@anim/leave_lock_hero</item></style>
+    <style name="Leave_shelf0"><item name="android:windowExitAnimation">@anim/leave_shelf0</item></style>
+    <style name="Leave_shelf1"><item name="android:windowExitAnimation">@anim/leave_shelf1</item></style>
+    <style name="Leave_shelf2"><item name="android:windowExitAnimation">@anim/leave_shelf2</item></style>
+    <style name="Leave_shelf3"><item name="android:windowExitAnimation">@anim/leave_shelf3</item></style>
+    <style name="Leave_shelf4"><item name="android:windowExitAnimation">@anim/leave_shelf4</item></style>
+    <style name="Leave_shelf5"><item name="android:windowExitAnimation">@anim/leave_shelf5</item></style>
+    <style name="Leave_shelf_hero"><item name="android:windowExitAnimation">@anim/leave_shelf_hero</item></style>
 </resources>

@@ -185,10 +185,10 @@ class Page extends FrameLayout {
         try (InputStream i = h.getInputStream()) { return read(i); } // left open for the next one from the same place
     }
 
-    // Today's live video from each mosque's official channel.
+    // Today's live video from Makkah, on its official channel.
     byte[] live() {
         StringBuilder o = new StringBuilder("{");
-        for (String[] c : new String[][] {{"makkah", "UCos52azQNBgW63_9uDJoPDA"}, {"madinah", "UCROKYPep-UuODNwyipe6JMw"}}) {
+        for (String[] c : new String[][] {{"makkah", "UCos52azQNBgW63_9uDJoPDA"}}) {
             try {
                 String t = new String(get("https://www.youtube.com/channel/" + c[1] + "/live"), StandardCharsets.UTF_8);
                 Matcher m = Pattern.compile("rel=\"canonical\" href=\"https://www\\.youtube\\.com/watch\\?v=(" + ID + ")\"").matcher(t);

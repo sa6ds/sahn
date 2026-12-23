@@ -8,20 +8,30 @@ The whole screen is one HTML file, shown by a small Android app when you press H
 
 ## What it does
 
-- **Home:** the apps you opened last come first. Slides change by themselves: Makkah and Madinah live, movies in theaters, new episodes, and your team's highlights.
+- **Home:** the apps you opened last come first. Slides change by themselves: Makkah live, movies in theaters, new episodes, and your team's highlights.
+- **Four designs for Home:** Widgets, Lock Screen, Shelf and Photo. Switch any time in Settings, Home.
 - **Apps:** everything on the TV, movies in theaters and coming soon, free apps, and devices on HDMI such as an Xbox.
 - **Movies:** story, scores, cast and trailer, plus a note when a movie comes out to stream.
 - **Free live TV:** the sports, movies and news on now. Press one to open it in Pluto TV.
 - **Quran:** up to six reciters, picked from a long list of stations, with a daily verse and a sleep timer. It switches to Surah Al-Kahf on Fridays.
 - **Prayer times:** a countdown ring, reminders over any app, an optional adhan, and Ramadan countdowns.
 - **Matches:** next games, league tables, and goal alerts over any app.
-- **Look:** the background follows the time of day and the weather, and turns warmer after Isha.
+- **Look:** Liquid Glass panels over a soft wallpaper. The colors follow the time of day and the weather, and turn warmer after Isha.
+
+## Pick your Home
+
+| Widgets | Lock Screen |
+| --- | --- |
+| ![Widgets](screenshots/home-night.jpg) | ![Lock Screen](screenshots/home-lock.jpg) |
+
+| Shelf | Photo |
+| --- | --- |
+| ![Shelf](screenshots/home-shelf.jpg) | ![Photo](screenshots/home-photo.jpg) |
 
 ## Gallery
 
 | Day | Night |
 | --- | --- |
-| ![Home, day](screenshots/home-day.jpg) | ![Home, night](screenshots/home-night.jpg) |
 | ![Apps, day](screenshots/apps-day.jpg) | ![Apps, night](screenshots/apps-night.jpg) |
 | ![Quran, day](screenshots/quran-day.jpg) | ![Quran, night](screenshots/quran-night.jpg) |
 | ![Matches, day](screenshots/matches-day.jpg) | ![Matches, night](screenshots/matches-night.jpg) |
@@ -42,7 +52,7 @@ cp settings.example.json settings.json
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000` and use the arrow keys, Enter and Escape. Theater movies, free live TV, live mosque video and highlights need the TV app, because a web page can't fetch them by itself.
+Open `http://localhost:8000` and use the arrow keys, Enter and Escape. Theater movies, free live TV, live video from Makkah and highlights need the TV app, because a web page can't fetch them by itself.
 
 ## Put it on a Fire TV
 
@@ -84,7 +94,7 @@ Most things can be changed on the TV, in Settings. The rest is near the top of t
 | `LEAGUES` | The leagues on the Matches page |
 | `AYAHS` | The daily verses |
 
-Further down, `TABLE` and `TC` set a team's league table and color, and `APPS` holds the app tiles.
+`DEF`, a little further down, holds how every setting starts, including which Home design comes first (`design`). After that, `TABLE` and `TC` set a team's league table and color, and `APPS` holds the app tiles.
 
 ### How it fits together
 
@@ -104,7 +114,7 @@ The Java files are in `tv-app/src/home/tv/`.
 
 TV chips are slow, mostly at drawing. These rules came from measuring on the real TV:
 
-- Only the highlighted tile has a soft shadow. Blurred shadows cost more than anything else tested.
+- Only the highlighted tile has a soft shadow. Blurred shadows cost more than anything else tested, so the light inside the glass is made of plain gradients.
 - Animate movement, not colors or shadows. Nothing moves while the screen is idle.
 - Hidden pages and off-screen rows aren't drawn, and posters load just before they scroll into view.
 - Change only the parts of a page that differ. Don't rebuild it.
@@ -134,7 +144,7 @@ TV chips are slow, mostly at drawing. These rules came from measuring on the rea
 - **Weather and city search:** Open-Meteo.
 - **Quran:** alquran.cloud and Islamic Network for verses and audio, and mp3quran.net, Qurango and RadioJar for stations.
 - **Adhan:** aladhan.com.
-- **Video:** YouTube, including Saudi Quran TV and Saudi Sunnah TV.
+- **Video:** YouTube, including Saudi Quran TV.
 - **Fonts:** Inter and Amiri Quran, from Google Fonts.
 
 App names, logos, team crests, posters and photos belong to their owners. This project isn't affiliated with or endorsed by any of them, or by Amazon or Anthropic.
