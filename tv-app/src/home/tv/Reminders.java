@@ -1,6 +1,11 @@
 package home.tv;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -24,6 +29,8 @@ class Reminders {
     static final String ADHAN = "https://cdn.aladhan.com/", ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
 
     static final int EARLY = 45000; // the adhan is loaded this long before its time, so it starts together with the note
+    static final int WARM = 30000; // the TV is turned on this long before the adhan, if the page asked for that
+    static final String WAKE = "home.tv.WAKE";
 
     final HomeService home;
     final SharedPreferences prefs;
@@ -38,6 +45,24 @@ class Reminders {
     boolean ready;
     AudioFocusRequest focus;
     final Runnable tick = this::tick;
+    PowerManager.WakeLock awake;
+
+    // Checks the plan again, so a call from anywhere else does nothing.
+    final BroadcastReceiver wake = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            long now = System.currentTimeMillis();
+            boolean due = false;
+            for (int k = 0; k < plan.length(); k++) {
+                JSONObject o = plan.optJSONObject(k);
+                if (o != null && o.optInt("w") == 1 && o.optLong("at") > now - 60000 && o.optLong("at") <= now + WARM + 5000) due = true;
+            }
+            if (due && !power.isInteractive()) {
+                awake.acquire(6 * 60000); // let go when the adhan ends, or by itself after 6 minutes
+                h.postDelayed(tick, 1500);
+            }
+            arm();
+        }
+    };
 
     Reminders(HomeService s) {
         home = s;
@@ -45,12 +70,29 @@ class Reminders {
         power = (PowerManager) s.getSystemService(Context.POWER_SERVICE);
         plan = read(prefs.getString("plan", "[]"));
         games = read(prefs.getString("games", "[]"));
+        awake = power.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "home.tv:adhan");
+        awake.setReferenceCounted(false);
+        s.registerReceiver(wake, new IntentFilter(WAKE));
+        arm();
         h.postDelayed(tick, 5000);
     }
 
     static JSONArray read(String j) { try { return new JSONArray(j); } catch (JSONException e) { return new JSONArray(); } }
 
-    void plan(String j) { plan = read(j); prefs.edit().putString("plan", plan.toString()).apply(); drop(); tick(); }
+    void plan(String j) { plan = read(j); prefs.edit().putString("plan", plan.toString()).apply(); drop(); arm(); tick(); }
+
+    /** Sets the TV's alarm for the next adhan that should turn it on, or clears it. */
+    void arm() {
+        AlarmManager a = (AlarmManager) home.getSystemService(Context.ALARM_SERVICE);
+        PendingIntent p = PendingIntent.getBroadcast(home, 0, new Intent(WAKE).setPackage(home.getPackageName()), PendingIntent.FLAG_UPDATE_CURRENT);
+        long now = System.currentTimeMillis(), at = 0;
+        for (int i = 0; i < plan.length(); i++) {
+            JSONObject o = plan.optJSONObject(i);
+            long t = o == null || o.optInt("w") != 1 ? 0 : o.optLong("at") - WARM;
+            if (t > now && (at == 0 || t < at)) at = t;
+        }
+        if (at > 0) a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); else a.cancel(p);
+    }
 
     void follow(String j) { games = read(j); prefs.edit().putString("games", games.toString()).apply(); }
 
@@ -160,7 +202,7 @@ class Reminders {
     void loaded(MediaPlayer m) { if (m == adhan) m.start(); else if (m == next) ready = true; }
 
     void play(String url, int from, long at) {
-        quiet();
+        stop();
         home.stopRadio();
         if (next == null || nextAt != at) load(url, from, at);
         if (next == null) return;
@@ -178,11 +220,13 @@ class Reminders {
         ready = false;
     }
 
-    /** Stops the adhan. */
-    void quiet() {
+    /** Stops the adhan, and lets the TV sleep again if it was turned on for it. */
+    void quiet() { stop(); if (awake.isHeld()) awake.release(); }
+
+    void stop() {
         if (adhan != null) { adhan.release(); adhan = null; }
         if (focus != null) { ((AudioManager) home.getSystemService(Context.AUDIO_SERVICE)).abandonAudioFocusRequest(focus); focus = null; }
     }
 
-    void end() { h.removeCallbacksAndMessages(null); drop(); quiet(); }
+    void end() { h.removeCallbacksAndMessages(null); drop(); quiet(); home.unregisterReceiver(wake); }
 }
