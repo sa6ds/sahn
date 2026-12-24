@@ -9,6 +9,8 @@ import android.media.MediaPlayer;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -21,6 +23,8 @@ import org.json.JSONObject;
 class Reminders {
     static final String ADHAN = "https://cdn.aladhan.com/", ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
 
+    static final int EARLY = 45000; // the adhan is loaded this long before its time, so it starts together with the note
+
     final HomeService home;
     final SharedPreferences prefs;
     final PowerManager power;
@@ -28,8 +32,10 @@ class Reminders {
     final Map<String, int[]> scores = new HashMap<>();
     JSONArray plan = new JSONArray(), games = new JSONArray();
     long last = System.currentTimeMillis(), polled;
-    volatile boolean polling;
-    MediaPlayer adhan;
+    volatile boolean polling, saving;
+    MediaPlayer adhan, next; // playing now, and loaded for the coming prayer
+    long nextAt;
+    boolean ready;
     AudioFocusRequest focus;
     final Runnable tick = this::tick;
 
@@ -44,23 +50,30 @@ class Reminders {
 
     static JSONArray read(String j) { try { return new JSONArray(j); } catch (JSONException e) { return new JSONArray(); } }
 
-    void plan(String j) { plan = read(j); prefs.edit().putString("plan", plan.toString()).apply(); }
+    void plan(String j) { plan = read(j); prefs.edit().putString("plan", plan.toString()).apply(); drop(); tick(); }
 
     void follow(String j) { games = read(j); prefs.edit().putString("games", games.toString()).apply(); }
 
     void tick() {
-        h.postDelayed(tick, 10000);
-        long now = System.currentTimeMillis(), from = Math.max(last, now - 90000);
+        h.removeCallbacks(tick);
+        long now = System.currentTimeMillis(), from = Math.max(last, now - 90000), wait = 10000;
         last = now;
-        if (!power.isInteractive()) return; // the TV is off
+        for (int i = 0; i < plan.length(); i++) {
+            JSONObject o = plan.optJSONObject(i);
+            long left = o == null ? 0 : o.optLong("at") - now;
+            if (left > 0) wait = Math.min(wait, left + 5); // on the second, not up to 10 seconds late
+        }
+        h.postDelayed(tick, wait);
+        if (!power.isInteractive()) { drop(); return; } // the TV is off
         for (int i = 0; i < plan.length(); i++) {
             JSONObject o = plan.optJSONObject(i);
             if (o == null) continue;
             long at = o.optLong("at");
-            if (at <= from || at > now) continue;
             boolean call = o.optString("a").startsWith(ADHAN);
+            if (call && at > now) { save(o.optString("a")); if (at - now <= EARLY && next == null) load(o.optString("a"), o.optInt("f"), at); }
+            if (at <= from || at > now) continue;
             home.note(o.optString("t"), o.optString("s") + (call ? ". Press Home to stop the adhan" : ""), call ? 15000 : 9000);
-            if (call) play(o.optString("a"));
+            if (call) play(o.optString("a"), o.optInt("f"), at);
         }
         if (now - polled > 40000) { polled = now; goals(now); }
     }
@@ -106,19 +119,63 @@ class Reminders {
         }
     }
 
-    void play(String url) {
+    File file(String url) { return new File(home.getFilesDir(), "adhan-" + Integer.toHexString(url.hashCode()) + ".mp3"); }
+
+    /** Keeps the adhan on the TV, so it doesn't wait for the internet. */
+    void save(String url) {
+        File f = file(url);
+        if (saving || f.exists()) return;
+        saving = true;
+        new Thread(() -> {
+            File part = new File(f.getPath() + ".part");
+            try {
+                byte[] b = Page.get(url);
+                try (FileOutputStream o = new FileOutputStream(part)) { o.write(b); }
+                if (b.length < 100000 || !part.renameTo(f)) part.delete();
+            } catch (IOException | RuntimeException e) { part.delete(); /* next time */ }
+            saving = false;
+        }).start();
+    }
+
+    static AudioAttributes sound() { return new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(); }
+
+    /** Gets the adhan ready to start at once, `from` milliseconds in: recordings can open with silence. */
+    void load(String url, int from, long at) {
+        drop();
+        final MediaPlayer m = next = new MediaPlayer();
+        nextAt = at;
+        m.setAudioAttributes(sound());
+        m.setOnPreparedListener(p -> { if (from > 0 && from < p.getDuration()) p.seekTo(from, MediaPlayer.SEEK_CLOSEST); else loaded(p); });
+        m.setOnSeekCompleteListener(this::loaded);
+        m.setOnCompletionListener(p -> { if (p == adhan) quiet(); });
+        m.setOnErrorListener((p, w, x) -> {
+            if (p == adhan) quiet(); else if (p == next) drop();
+            file(url).delete(); // a damaged copy is fetched again
+            return true;
+        });
+        File f = file(url);
+        try { m.setDataSource(f.exists() ? f.getPath() : url); m.prepareAsync(); } catch (IOException | RuntimeException e) { drop(); }
+    }
+
+    void loaded(MediaPlayer m) { if (m == adhan) m.start(); else if (m == next) ready = true; }
+
+    void play(String url, int from, long at) {
         quiet();
         home.stopRadio();
-        AudioManager a = (AudioManager) home.getSystemService(Context.AUDIO_SERVICE);
-        AudioAttributes as = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(as).build(); // the movie pauses, then goes on
-        a.requestAudioFocus(focus);
-        adhan = new MediaPlayer();
-        adhan.setAudioAttributes(as);
-        adhan.setOnPreparedListener(MediaPlayer::start);
-        adhan.setOnCompletionListener(m -> quiet());
-        adhan.setOnErrorListener((m, w, x) -> { quiet(); return true; });
-        try { adhan.setDataSource(url); adhan.prepareAsync(); } catch (IOException | RuntimeException e) { quiet(); }
+        if (next == null || nextAt != at) load(url, from, at);
+        if (next == null) return;
+        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(sound()).build(); // the movie pauses, then goes on
+        ((AudioManager) home.getSystemService(Context.AUDIO_SERVICE)).requestAudioFocus(focus);
+        adhan = next;
+        next = null;
+        if (ready) adhan.start(); // otherwise it starts as soon as it's loaded
+        ready = false;
+    }
+
+    /** Lets go of an adhan that was loaded but not played. */
+    void drop() {
+        if (next != null) { next.release(); next = null; }
+        ready = false;
     }
 
     /** Stops the adhan. */
@@ -127,5 +184,5 @@ class Reminders {
         if (focus != null) { ((AudioManager) home.getSystemService(Context.AUDIO_SERVICE)).abandonAudioFocusRequest(focus); focus = null; }
     }
 
-    void end() { h.removeCallbacksAndMessages(null); quiet(); }
+    void end() { h.removeCallbacksAndMessages(null); drop(); quiet(); }
 }
