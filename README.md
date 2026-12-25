@@ -1,23 +1,25 @@
 # Sahn
 
-[![Watch the 30-second demo](screenshots/demo.jpg)](demo/sahn.mp4)
+[![Sahn's home screen](screenshots/home-night.jpg)](SITE_URL)
 
-*Press the picture for the 30-second demo.*
+**[Website](SITE_URL)** · **[Try it in your browser](SITE_URL/try/)** · **[Download for Fire TV](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk)** · [Watch the demo](demo/sahn.mp4)
 
 Sahn is Arabic for the open courtyard at the center of a mosque or a home. It's a calm, fast home screen for Fire TV that replaces Amazon's. No ads and no sponsored rows: just your apps, prayer times, Quran radio, weather, your teams, and what's worth watching.
 
-The whole screen is one HTML file, shown by a small Android app when you press Home. There are no accounts, no API keys and no server.
+The whole screen is one HTML file, shown by a small Android app when you press Home. There are no accounts, no API keys and no server. It also runs in any browser, on a computer or a phone.
 
 ## What it does
 
 - **Home:** the apps you opened last come first. Slides change by themselves: Makkah live, movies in theaters, new episodes, and your team's highlights.
-- **Four designs for Home:** Widgets, Lock Screen, Shelf and Photo. Switch any time in Settings, Home.
+- **Five designs for Home:** Widgets, Lock Screen, Shelf, Tower and Photo. Switch any time in Settings, Home.
 - **Apps:** everything on the TV, movies in theaters and coming soon, free apps, and devices on HDMI such as an Xbox.
 - **Movies:** story, scores, cast and trailer, plus a note when a movie comes out to stream.
 - **Free live TV:** the sports, movies and news on now. Press one to open it in Pluto TV.
 - **Quran:** up to six reciters, picked from a long list of stations, with a daily verse and a sleep timer. It switches to Surah Al-Kahf on Fridays.
 - **Prayer times:** the whole day drawn as one sky, with the sun or moon where it is now, a countdown, reminders over any app, an optional adhan, and Ramadan countdowns.
-- **Matches:** next games, league tables, and goal alerts over any app.
+- **Weather:** the next hours and days for your city.
+- **Matches:** your own teams, next games, league tables, and goal alerts over any app.
+- **First start:** pick your city on the screen, and it's ready.
 - **Look:** Liquid Glass panels over a soft wallpaper. The colors follow the time of day and the weather, and turn warmer after Isha.
 
 ## Pick your Home
@@ -26,9 +28,13 @@ The whole screen is one HTML file, shown by a small Android app when you press H
 | --- | --- |
 | ![Widgets](screenshots/home-night.jpg) | ![Lock Screen](screenshots/home-lock.jpg) |
 
-| Shelf | Photo |
+| Shelf | Tower |
 | --- | --- |
-| ![Shelf](screenshots/home-shelf.jpg) | ![Photo](screenshots/home-photo.jpg) |
+| ![Shelf](screenshots/home-shelf.jpg) | ![Tower](screenshots/home-tower.jpg) |
+
+| Photo | Widgets, by day |
+| --- | --- |
+| ![Photo](screenshots/home-photo.jpg) | ![Widgets by day](screenshots/home-day.jpg) |
 
 ## Gallery
 
@@ -39,51 +45,70 @@ The whole screen is one HTML file, shown by a small Android app when you press H
 | ![Matches, day](screenshots/matches-day.jpg) | ![Matches, night](screenshots/matches-night.jpg) |
 | ![Prayer times, day](screenshots/prayer-day.jpg) | ![Prayer times, night](screenshots/prayer-night.jpg) |
 | ![Weather, day](screenshots/weather-day.jpg) | ![Weather, night](screenshots/weather-night.jpg) |
-| ![Settings, day](screenshots/settings-day.jpg) | ![Settings, night](screenshots/settings-night.jpg) |
 
-| Movie page | Free live TV | Team page |
-| --- | --- | --- |
-| ![Movie page](screenshots/movie-page.jpg) | ![Free live TV](screenshots/on-now.jpg) | ![Team page](screenshots/team-page.jpg) |
+| Home on a phone | Prayer times | Quran | Weather |
+| --- | --- | --- | --- |
+| ![Home on a phone](screenshots/phone-home.jpg) | ![Prayer times on a phone](screenshots/phone-prayer.jpg) | ![Quran on a phone](screenshots/phone-quran.jpg) | ![Weather on a phone](screenshots/phone-weather.jpg) |
 
 Taken in a desktop browser, with a sample city, time and weather.
 
-## Try it in a browser
+## Use it on a computer
+
+Open **[the live version](SITE_URL/try/)**. It remembers your city and settings in that browser.
+
+To run your own copy:
 
 ```bash
-cp settings.example.json settings.json
+git clone https://github.com/sa6ds/sahn.git
+cd sahn
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000` and use the arrow keys, Enter and Escape. Theater movies, free live TV, live video from Makkah and highlights need the TV app, because a web page can't fetch them by itself.
+Open `http://localhost:8000`. Use the mouse, or the arrow keys, Enter and Escape. To start with your own city and teams, copy `settings.example.json` to `settings.json` and edit it.
+
+Theater movies, free live TV, live video from Makkah and highlights need the TV app, because a web page can't fetch them by itself.
 
 ## Put it on a Fire TV
 
-Built and tested on one TV: a Fire TV on Fire OS 7 (Android 9), from a Mac. Other models may need changes.
+Built and tested on one TV: a Fire TV on Fire OS 7 (Android 9). Other models may need changes. Fire TVs that run Vega OS, such as the Fire TV Stick 4K Select, can't run it.
 
-**1. Get the tools.** `build.sh` looks for them in `~/Library/Application Support/android-build`:
+**1. Turn on ADB Debugging** in the TV's developer options. The [website](SITE_URL/#get) shows where to find it.
 
-| Folder | What goes in it |
-| --- | --- |
-| `jdk/` | A Java JDK for macOS, so that `jdk/Contents/Home` exists |
-| `build-tools/android-14/` | Android SDK Build Tools 34 |
-| `platforms/android-34/` | Android SDK Platform 34 |
+**2. Get two things on your computer:** [sahn.apk](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk), and `adb` from Google's [Platform Tools](https://developer.android.com/tools/releases/platform-tools).
 
-You also need `adb`, from Android's Platform Tools. To keep the tools somewhere else, change the paths at the top of `build.sh`.
-
-**2. Set your city.** Copy `settings.example.json` to `settings.json` and edit it, or skip this and pick a city on the TV. Git ignores `settings.json`, so your location stays out of the repo. It does go inside the app you build, so don't share that file.
-
-**3. Turn on ADB Debugging** in the TV's developer options.
-
-**4. Build and install.**
+**3. Install it.** On a Mac or Linux, from a copy of this repo:
 
 ```bash
-bash tv-app/build.sh
-bash tv-app/install.sh TV_ADDRESS
+bash tv-app/install.sh TV_ADDRESS path/to/sahn.apk
 ```
 
-`install.sh` also turns on the app's accessibility service. That is how it notices the Home button and shows itself over Amazon's home screen. Unless you need ADB Debugging for something else, turn it off afterwards.
+Or run the commands yourself, on any computer:
 
-**Going back:** Amazon's home screen is under Settings, This TV. To remove this one completely, run `adb uninstall home.tv`.
+```bash
+adb connect TV_ADDRESS
+adb install -r sahn.apk
+adb shell settings put secure enabled_accessibility_services home.tv/home.tv.HomeService
+adb shell settings put secure accessibility_enabled 1
+```
+
+The last two lines turn on Sahn's accessibility service. That is how it notices the Home button and shows itself over Amazon's home screen. They replace any other accessibility service, such as VoiceView, so use `install.sh` if you have one: it keeps the others.
+
+**4. Press Home** and pick your city. Unless you need ADB Debugging for something else, turn it off.
+
+**Without a computer:** you can also install `sahn.apk` from the TV itself, with an app that downloads files. Sahn then opens from your apps list like any other app, but doesn't take over the Home button.
+
+**Going back:** Amazon's home screen is under Settings, This TV. To remove Sahn completely, run `adb uninstall home.tv`.
+
+## Build the TV app yourself
+
+You need a Java JDK (17 or newer), and Android SDK Build Tools 34 and Platform 34. Android Studio can install all of them. Set `ANDROID_HOME` and `JAVA_HOME` if the script doesn't find them.
+
+```bash
+bash tv-app/build.sh          # your own copy, with your settings.json inside
+bash tv-app/build.sh public   # a copy with no settings, safe to share
+```
+
+Git ignores `settings.json`, so your location stays out of the repo. The first command does put it inside the app, so don't share that file. Android only updates an app with a copy signed by the same key, so uninstall the ready-made app before installing one you built.
 
 ## Make it yours
 
@@ -103,6 +128,7 @@ Most things can be changed on the TV, in Settings. The rest is near the top of t
 | File | Job |
 | --- | --- |
 | `index.html` | Every page, style and animation |
+| `site/` | The website, put together by `site/build.sh` |
 | `HomeService.java` | Notices Home, and shows or hides the screen |
 | `Page.java` | Runs the page and fetches what a web page can't |
 | `Store.java` | Keeps pictures, fonts and lists on the TV |
@@ -153,4 +179,6 @@ App names, logos, team crests, posters and photos belong to their owners. This p
 
 ## License
 
-No license has been chosen yet, so all rights are reserved for now. The parts that come from FireFrame stay under its MIT license.
+[MIT](LICENSE): use it, change it and share it. The parts that come from FireFrame stay under [their own MIT license](tv-app/LICENSE-FireFrame.txt).
+
+The license covers the code. App names, logos, team crests, posters and photos belong to their owners.
