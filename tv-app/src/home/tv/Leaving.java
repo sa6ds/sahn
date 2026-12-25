@@ -14,12 +14,13 @@ import android.widget.ImageView;
  * stays smooth. Closing a window with an exit animation is done by the system from a finished picture.
  */
 class Leaving {
-    // One row for each design of Home (Photo, Widgets, Lock Screen, Shelf): six tiles, the middle, the slide, the middle
+    // One row for each design of Home (Photo, Widgets, Lock Screen, Shelf, Tower): six tiles, the middle, the slide, the middle
     static final int[][] STYLES = {
         {R.style.Leave_tile0, R.style.Leave_tile1, R.style.Leave_tile2, R.style.Leave_tile3, R.style.Leave_tile4, R.style.Leave_tile5, R.style.Leave_center, R.style.Leave_hero, R.style.Leave_center},
         {R.style.Leave_widgets0, R.style.Leave_widgets1, R.style.Leave_widgets2, R.style.Leave_widgets3, R.style.Leave_widgets4, R.style.Leave_widgets5, R.style.Leave_center, R.style.Leave_widgets_hero, R.style.Leave_center},
         {R.style.Leave_lock0, R.style.Leave_lock1, R.style.Leave_lock2, R.style.Leave_lock3, R.style.Leave_lock4, R.style.Leave_lock5, R.style.Leave_center, R.style.Leave_lock_hero, R.style.Leave_center},
-        {R.style.Leave_shelf0, R.style.Leave_shelf1, R.style.Leave_shelf2, R.style.Leave_shelf3, R.style.Leave_shelf4, R.style.Leave_shelf5, R.style.Leave_center, R.style.Leave_shelf_hero, R.style.Leave_center}};
+        {R.style.Leave_shelf0, R.style.Leave_shelf1, R.style.Leave_shelf2, R.style.Leave_shelf3, R.style.Leave_shelf4, R.style.Leave_shelf5, R.style.Leave_center, R.style.Leave_shelf_hero, R.style.Leave_center},
+        {R.style.Leave_tower0, R.style.Leave_tower1, R.style.Leave_tower2, R.style.Leave_tower3, R.style.Leave_tower4, R.style.Leave_tower5, R.style.Leave_center, R.style.Leave_tower_hero, R.style.Leave_center}};
 
     final WindowManager wm;
     final ImageView view;

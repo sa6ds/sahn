@@ -29,4 +29,11 @@
     <style name="Leave_shelf4"><item name="android:windowExitAnimation">@anim/leave_shelf4</item></style>
     <style name="Leave_shelf5"><item name="android:windowExitAnimation">@anim/leave_shelf5</item></style>
     <style name="Leave_shelf_hero"><item name="android:windowExitAnimation">@anim/leave_shelf_hero</item></style>
+    <style name="Leave_tower0"><item name="android:windowExitAnimation">@anim/leave_tower0</item></style>
+    <style name="Leave_tower1"><item name="android:windowExitAnimation">@anim/leave_tower1</item></style>
+    <style name="Leave_tower2"><item name="android:windowExitAnimation">@anim/leave_tower2</item></style>
+    <style name="Leave_tower3"><item name="android:windowExitAnimation">@anim/leave_tower3</item></style>
+    <style name="Leave_tower4"><item name="android:windowExitAnimation">@anim/leave_tower4</item></style>
+    <style name="Leave_tower5"><item name="android:windowExitAnimation">@anim/leave_tower5</item></style>
+    <style name="Leave_tower_hero"><item name="android:windowExitAnimation">@anim/leave_tower_hero</item></style>
 </resources>
