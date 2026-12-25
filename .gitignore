@@ -10,3 +10,6 @@ tv-app/build/
 *.keystore
 # Screenshots for the blog post (they show your city and accounts)
 blog-photos/
+# Built website
+dist/
+.vercel

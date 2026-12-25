@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "sh site/build.sh",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/github", "destination": "https://github.com/sa6ds/sahn", "permanent": false },
+    { "source": "/download", "destination": "https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] },
+    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ]
+}
