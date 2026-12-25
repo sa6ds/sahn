@@ -1,8 +1,8 @@
 # Sahn
 
-[![Sahn's home screen](screenshots/home-night.jpg)](SITE_URL)
+[![Sahn's home screen](screenshots/home-night.jpg)](https://sahn-tv.vercel.app)
 
-**[Website](SITE_URL)** · **[Try it in your browser](SITE_URL/try/)** · **[Download for Fire TV](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk)** · [Watch the demo](demo/sahn.mp4)
+**[Website](https://sahn-tv.vercel.app)** · **[Try it in your browser](https://sahn-tv.vercel.app/try/)** · **[Download for Fire TV](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk)** · [Watch the demo](demo/sahn.mp4)
 
 Sahn is Arabic for the open courtyard at the center of a mosque or a home. It's a calm, fast home screen for Fire TV that replaces Amazon's. No ads and no sponsored rows: just your apps, prayer times, Quran radio, weather, your teams, and what's worth watching.
 
@@ -54,7 +54,7 @@ Taken in a desktop browser, with a sample city, time and weather.
 
 ## Use it on a computer
 
-Open **[the live version](SITE_URL/try/)**. It remembers your city and settings in that browser.
+Open **[the live version](https://sahn-tv.vercel.app/try/)**. It remembers your city and settings in that browser.
 
 To run your own copy:
 
@@ -72,7 +72,7 @@ Theater movies, free live TV, live video from Makkah and highlights need the TV 
 
 Built and tested on one TV: a Fire TV on Fire OS 7 (Android 9). Other models may need changes. Fire TVs that run Vega OS, such as the Fire TV Stick 4K Select, can't run it.
 
-**1. Turn on ADB Debugging** in the TV's developer options. The [website](SITE_URL/#get) shows where to find it.
+**1. Turn on ADB Debugging** in the TV's developer options. The [website](https://sahn-tv.vercel.app/#get) shows where to find it.
 
 **2. Get two things on your computer:** [sahn.apk](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk), and `adb` from Google's [Platform Tools](https://developer.android.com/tools/releases/platform-tools).
 
