@@ -115,6 +115,7 @@ public class HomeService extends AccessibilityService {
     }
 
     @Override public boolean onUnbind(Intent intent) {
+        if (running != this) return super.onUnbind(intent); // switched off before it had started: nothing to clear up
         unregisterReceiver(homePressed);
         leaving.drop();
         reminders.end();
