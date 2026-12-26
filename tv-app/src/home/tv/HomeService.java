@@ -74,7 +74,7 @@ public class HomeService extends AccessibilityService {
     }
 
     static boolean keepsPause(String p) {
-        return p.startsWith("com.amazon.tv.settings") || p.equals("com.android.settings") || p.equals(APPSTORE);
+        return p.startsWith("com.amazon.tv.settings") || p.equals("com.android.settings") || p.equals("com.android.tv.settings") || p.endsWith(".packageinstaller") || p.equals(APPSTORE);
     }
 
     boolean justPressedHome() { return SystemClock.elapsedRealtime() - homeAt < 5000; }

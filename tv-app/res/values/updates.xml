@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Where new versions come from. If you build your own Sahn, point these at your own releases. -->
+    <string name="updates">https://api.github.com/repos/sa6ds/sahn/releases/latest</string>
+    <string name="updates_from">https://github.com/sa6ds/sahn/releases/download/</string>
+</resources>

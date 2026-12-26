@@ -127,6 +127,9 @@ class Page extends FrameLayout {
             post(() -> { if (HomeService.running != null) HomeService.running.tile(on, x, y); });
         }
         @JavascriptInterface public void open(final String name) { post(() -> Apps.open(getContext(), name)); }
+        @JavascriptInterface public String update() { return Updates.json(getContext()); }
+        @JavascriptInterface public void checkUpdate() { post(() -> { Updates.page = Page.this; Updates.check(getContext().getApplicationContext()); }); }
+        @JavascriptInterface public void installUpdate() { post(() -> { Updates.page = Page.this; Updates.install(getContext().getApplicationContext()); }); }
         @JavascriptInterface public void video(final String id) { if (id.matches(ID)) post(() -> Apps.video(getContext(), id)); }
     }
 
@@ -419,7 +422,11 @@ class Page extends FrameLayout {
         web.postDelayed(() -> { if (resting) web.onPause(); }, 700); // after it has drawn Home again, ready for next time
     }
 
-    void destroy() { removeAllViews(); web.destroy(); }
+    void destroy() {
+        if (Updates.page == this) Updates.page = null;
+        removeAllViews();
+        web.destroy();
+    }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
