@@ -703,8 +703,8 @@ addEventListener('keydown',e=>{if(away){away=false;later()}if(calm()){e.preventD
  if(top(best)&&!top(a))best=document.querySelector('header [aria-current=page]')||document.querySelector('nav button'); // up into the bar: the tab you're on
  best.focus({preventScroll:true});const B=G.find(v=>v.e==best);if(B?.g)glide(B.g,B);if(D[0]&&top(a)&&tab(best)&&best.dataset.v!=view)show(best.dataset.v,0)}); // moving along the tabs opens them
 // The backdrop: slow folds of soft light, tinted by the time of day
-(function(){const c=$('c'),g=c.getContext('webgl',{alpha:false,antialias:false});if(!g){document.body.style.background='radial-gradient(120% 90% at 75% 10%,#3a4650,#0c0f13 70%)';return}
-const lite=/AFT|Silk/.test(navigator.userAgent)||q.has('lite'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function(){const c=$('c'),g=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:!!window.TV});if(!g){document.body.style.background='radial-gradient(120% 90% at 75% 10%,#3a4650,#0c0f13 70%)';return}
+const lite=/AFT|Silk/.test(navigator.userAgent)||!!window.TV||q.has('lite'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fs=`precision highp float;uniform vec2 r;uniform float t;uniform vec3 a,b,k;uniform float m,dy;
 float h(vec2 p){float y=p.x*.75+p.y*.95;y+=.55*sin(p.x*1.15-p.y*.5+t*.05);y+=.28*sin(p.y*1.9+p.x*.6-t*.04);return sin(y*2.1)+.35*sin(y*3.7+p.x*.8+t*.03);}
 vec3 hue(vec3 c,float w){vec3 n=vec3(.57735);return c*cos(w)+cross(n,c)*sin(w)+n*dot(n,c)*(1.-cos(w));}
