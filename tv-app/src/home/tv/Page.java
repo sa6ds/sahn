@@ -127,6 +127,7 @@ class Page extends FrameLayout {
             post(() -> { if (HomeService.running != null) HomeService.running.tile(on, x, y); });
         }
         @JavascriptInterface public void open(final String name) { post(() -> Apps.open(getContext(), name)); }
+        @JavascriptInterface public boolean fire() { return Apps.fire(getContext()); }
         @JavascriptInterface public String update() { return Updates.json(getContext()); }
         @JavascriptInterface public void checkUpdate() { post(() -> { Updates.page = Page.this; Updates.check(getContext().getApplicationContext()); }); }
         @JavascriptInterface public void installUpdate() { post(() -> { Updates.page = Page.this; Updates.install(getContext().getApplicationContext()); }); }

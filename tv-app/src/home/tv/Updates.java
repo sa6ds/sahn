@@ -8,6 +8,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import java.io.File;
@@ -165,6 +166,7 @@ final class Updates {
         PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         p.setAppPackageName(c.getPackageName());
         p.setSize(f.length());
+        if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED); // Update was already pressed
         int id = pi.createSession(p);
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream i = new FileInputStream(f); OutputStream o = s.openWrite("sahn", 0, f.length())) {
@@ -172,7 +174,7 @@ final class Updates {
                 for (int n; (n = i.read(b)) > 0; ) o.write(b, 0, n);
                 s.fsync(o);
             }
-            s.commit(PendingIntent.getBroadcast(c, id, new Intent(DONE).setClass(c, Answer.class), PendingIntent.FLAG_UPDATE_CURRENT).getIntentSender());
+            s.commit(PendingIntent.getBroadcast(c, id, new Intent(DONE).setClass(c, Answer.class), PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
         }
     }
 

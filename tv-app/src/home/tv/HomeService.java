@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.PixelFormat;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -22,6 +23,8 @@ import java.util.Set;
 // The method, and parts of this file, come from FireFrame by dyascj (MIT, see LICENSE-FireFrame.txt).
 public class HomeService extends AccessibilityService {
     static final String AMAZON_HOME = "com.amazon.tv.launcher", APPSTORE = "com.amazon.venezia";
+    // Other TVs' home screens: Google TV and Android TV.
+    static final Set<String> HOMES = new HashSet<>(Arrays.asList(AMAZON_HOME, "com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher"));
     static final int SHOWN = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_FULLSCREEN
             | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
     static final int HIDDEN = SHOWN & ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
@@ -74,7 +77,12 @@ public class HomeService extends AccessibilityService {
     }
 
     static boolean keepsPause(String p) {
-        return p.startsWith("com.amazon.tv.settings") || p.equals("com.android.settings") || p.equals("com.android.tv.settings") || p.endsWith(".packageinstaller") || p.equals(APPSTORE);
+        return p.startsWith("com.amazon.tv.settings") || p.equals("com.android.settings") || p.equals("com.android.tv.settings") || p.endsWith(".packageinstaller") || p.equals(APPSTORE) || p.equals("com.android.vending");
+    }
+
+    // Newer Android wants to know whether other apps may send these.
+    static void listen(Context c, BroadcastReceiver r, IntentFilter f, boolean others) {
+        c.registerReceiver(r, f, Build.VERSION.SDK_INT < 33 ? 0 : others ? Context.RECEIVER_EXPORTED : Context.RECEIVER_NOT_EXPORTED);
     }
 
     boolean justPressedHome() { return SystemClock.elapsedRealtime() - homeAt < 5000; }
@@ -99,9 +107,9 @@ public class HomeService extends AccessibilityService {
         f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(VOLUME);
         f.addAction(MUTE);
-        registerReceiver(homePressed, f);
+        listen(this, homePressed, f, true); // the Home press comes from Amazon's home screen
         AccessibilityNodeInfo r = getRootInActiveWindow(); // after a restart: only cover the home screen, not a movie
-        if (r != null && AMAZON_HOME.contentEquals(r.getPackageName())) cover(true);
+        if (r != null && r.getPackageName() != null && HOMES.contains(r.getPackageName().toString())) cover(true);
     }
 
     @Override public boolean onUnbind(Intent intent) {
@@ -132,7 +140,7 @@ public class HomeService extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         if (e.getPackageName() == null) return;
         String p = e.getPackageName().toString(), cls = String.valueOf(e.getClassName());
-        if (p.equals(AMAZON_HOME)) {
+        if (HOMES.contains(p)) {
             if (cls.contains("Settings")) { if (forSettings) settingsShown = true; return; }
             if (settingsShown && cls.contains("HomeActivity")) pausedUntil = 0; // Back out of settings
             cover(false);
@@ -170,7 +178,7 @@ public class HomeService extends AccessibilityService {
     void amazonHome() {
         pause(false);
         pausedUntil = SystemClock.elapsedRealtime() + 12 * 3600000L;
-        Toast.makeText(this, "Press Home to go back to your home screen", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, Apps.fire(this) ? "Press Home to go back to your home screen" : "To come back, open Sahn from your apps", Toast.LENGTH_LONG).show();
         Apps.start(this, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
     }
 
