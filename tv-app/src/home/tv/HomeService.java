@@ -242,11 +242,20 @@ public class HomeService extends AccessibilityService {
     }
 
     void setFocusable(boolean on) {
-        int flags = on ? SHOWN : HIDDEN;
+        int flags = !on ? HIDDEN : awake ? SHOWN : SHOWN & ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
         if (lp.flags == flags && lp.alpha == drawn) return;
         drawn = lp.alpha;
         lp.flags = flags;
         wm.updateViewLayout(page, lp);
+    }
+
+    // After hours without the remote, let the TV's own screen saver and sleep timer work again.
+    boolean awake = true;
+
+    void awake(boolean on) {
+        if (awake == on) return;
+        awake = on;
+        if (showing && added) setFocusable(true);
     }
 
     // Only Amazon's apps may change the TV's input. So open Amazon's home screen behind the page, and

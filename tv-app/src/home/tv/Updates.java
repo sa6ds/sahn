@@ -75,7 +75,7 @@ final class Updates {
         try { return i < v.length ? Integer.parseInt(v[i].replaceAll("\\D.*", "")) : 0; } catch (NumberFormatException e) { return 0; }
     }
 
-    static boolean busy() { return state.equals("checking") || state.equals("downloading") || state.equals("asking"); }
+    static boolean busy() { return state.equals("checking") || state.equals("downloading"); } // not "asking": someone can press Home on Android's question
 
     static void check(Context c) {
         if (busy()) return;
