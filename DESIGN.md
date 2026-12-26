@@ -17,6 +17,8 @@
 - Resting clock after 10 minutes, and the TV may sleep after 2 hours. Both can be turned off.
 - Hold Select (or press Menu) on an app to open its own page.
 - Nothing installs until someone presses Update.
+- Widgets and Tower: right on the big tile goes to the next slide, and moves on after the last one. Holding right moves on at once.
+- Highlights come only from the channels in `TRUST` (index.html): broadcasters first, then leagues and the clubs. No good video means no slide.
 
 ## Limits
 - TV chips draw blurred shadows slowly. Only the highlighted tile has one; everything else uses gradients.

@@ -207,15 +207,26 @@ class Page extends FrameLayout {
         return o.append("}").toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    // The first few YouTube results: number and title.
+    // The first YouTube results: number, title, who posted it (name, channel number, and whether YouTube ticked it), length and age.
+    static final String WORDS = "(\"(?:[^\"\\\\]|\\\\.)*\")";
+    static final String[][] ABOUT = {{"title", "\"title\":\\{\"runs\":\\[\\{\"text\":" + WORDS}, {"by", "\"ownerText\":\\{\"runs\":\\[\\{\"text\":" + WORDS},
+            {"ch", "\"ownerText\":\\{.{0,900}?\"browseId\":(\"UC[\\w-]{22}\")"}, {"len", "\"lengthText\":\\{.{0,200}?\"simpleText\":(\"[\\d:]+\")"}, {"ago", "\"publishedTimeText\":\\{\"simpleText\":" + WORDS}};
+
     byte[] find(String q) throws IOException {
         String t = new String(get("https://www.youtube.com/results?search_query=" + Uri.encode(q)), StandardCharsets.UTF_8);
         Matcher m = Pattern.compile("\"videoRenderer\":\\{\"videoId\":\"(" + ID + ")\"").matcher(t);
-        Pattern title = Pattern.compile("\"title\":\\{\"runs\":\\[\\{\"text\":(\"(?:[^\"\\\\]|\\\\.)*\")");
         StringBuilder o = new StringBuilder("[");
-        for (int n = 0; n < 8 && m.find(); n++) {
-            Matcher w = title.matcher(t).region(m.end(), Math.min(t.length(), m.end() + 6000));
-            if (w.find()) o.append(o.length() > 1 ? "," : "").append("{\"id\":\"" + m.group(1) + "\",\"title\":" + w.group(1) + "}");
+        boolean more = m.find();
+        for (int n = 0; n < 20 && more; n++) {
+            String id = m.group(1);
+            int from = m.end();
+            more = m.find();
+            String one = t.substring(from, Math.min(more ? m.start() : t.length(), from + 20000));
+            StringBuilder v = new StringBuilder("{\"id\":\"" + id + "\"");
+            for (String[] a : ABOUT) { String s = first(one, a[1]); if (s != null) v.append(",\"" + a[0] + "\":" + s); else if (a[0].equals("title")) v.setLength(0); if (v.length() == 0) break; }
+            if (v.length() == 0) continue;
+            if (one.contains("BADGE_STYLE_TYPE_VERIFIED")) v.append(",\"ok\":1");
+            o.append(o.length() > 1 ? "," : "").append(v).append("}");
         }
         return o.append("]").toString().getBytes(StandardCharsets.UTF_8);
     }
