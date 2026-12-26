@@ -14,7 +14,8 @@
 ## Decided
 - Five Home designs. Default: Widgets.
 - Background color follows the weather. Time of day and fixed colors are in Settings, Look.
-- Resting clock after 10 minutes, and the TV may sleep after 2 hours. Both can be turned off.
+- Resting clock after 10 minutes, and the TV may sleep after 2 hours. Both can be turned off: the resting clock has its own switch in Settings, Home.
+- Pages and lists glide by default. Settings, Look, Smooth movement turns that off for the earlier, quicker jumps.
 - Hold Select (or press Menu) on an app to open its own page.
 - Nothing installs until someone presses Update.
 - Widgets and Tower: right on the big tile goes to the next slide, and moves on after the last one. Holding right moves on at once.
