@@ -58,6 +58,7 @@ public class HomeService extends AccessibilityService {
             if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { if (page != null) page.js("window.tvHidden&&tvHidden()"); if (reminders != null) reminders.quiet(); return; }
             if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { if (showing && page != null) page.shown(false); return; }
             if (VOLUME.equals(i.getAction()) || MUTE.equals(i.getAction())) { volume(i); return; }
+            if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(i.getAction()) && !"homekey".equals(i.getStringExtra("reason"))) return;
             long now = SystemClock.elapsedRealtime();
             if (now < ignoreHomeUntil) return;
             if (reminders != null) reminders.quiet();
@@ -107,6 +108,7 @@ public class HomeService extends AccessibilityService {
         f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(VOLUME);
         f.addAction(MUTE);
+        if (!Apps.fire(this)) f.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); // how other TVs say Home was pressed
         listen(this, homePressed, f, true); // the Home press comes from Amazon's home screen
         AccessibilityNodeInfo r = getRootInActiveWindow(); // after a restart: only cover the home screen, not a movie
         if (r != null && r.getPackageName() != null && HOMES.contains(r.getPackageName().toString())) cover(true);
@@ -178,7 +180,7 @@ public class HomeService extends AccessibilityService {
     void amazonHome() {
         pause(false);
         pausedUntil = SystemClock.elapsedRealtime() + 12 * 3600000L;
-        Toast.makeText(this, Apps.fire(this) ? "Press Home to go back to your home screen" : "To come back, open Sahn from your apps", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, Apps.fire(this) ? "Press Home to go back to your home screen" : "To come back, press Home or open Sahn from your apps", Toast.LENGTH_LONG).show();
         Apps.start(this, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
     }
 
