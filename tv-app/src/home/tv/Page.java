@@ -127,6 +127,7 @@ class Page extends FrameLayout {
             post(() -> { if (HomeService.running != null) HomeService.running.tile(on, x, y); });
         }
         @JavascriptInterface public void open(final String name) { post(() -> Apps.open(getContext(), name)); }
+        @JavascriptInterface public void about(final String p) { post(() -> Apps.about(getContext(), p)); }
         @JavascriptInterface public void awake(final boolean on) { post(() -> { if (HomeService.running != null) HomeService.running.awake(on); }); }
         @JavascriptInterface public boolean fire() { return Apps.fire(getContext()); }
         @JavascriptInterface public String update() { return Updates.json(getContext()); }
@@ -436,7 +437,8 @@ class Page extends FrameLayout {
         if (down && (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE))
             postDelayed(() -> { if (HomeService.running != null) HomeService.running.volume(null); }, 30); // sooner than Android's own notice
         if (k == KeyEvent.KEYCODE_BACK) { if (first) js("window.tvBack&&tvBack()"); return true; }
-        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) { if (first) js("window.tvSelect&&tvSelect()"); return true; }
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) { if (first) js("window.tvSelect&&tvSelect(1)"); else if (down && e.isLongPress()) js("window.tvHold&&tvHold()"); else if (e.getAction() == KeyEvent.ACTION_UP) js("window.tvUp&&tvUp()"); return true; }
+        if (k == KeyEvent.KEYCODE_MENU) { if (first) js("window.tvMenu&&tvMenu()"); return true; }
         if (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) { if (first) js("pp()"); return true; }
         return super.dispatchKeyEvent(e);
     }

@@ -138,6 +138,12 @@ final class Apps {
         start(c, shop(c, p));
     }
 
+    // The TV's own page about an app: removing it, its storage, its permissions.
+    static void about(Context c, String p) {
+        HomeService.pause(true);
+        start(c, new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", p, null)));
+    }
+
     static void open(Context c, String name) {
         HomeService s = HomeService.running;
         if (name.equals("TV settings")) {
