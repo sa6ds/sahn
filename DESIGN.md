@@ -16,6 +16,7 @@
 - Background color follows the weather. Time of day and fixed colors are in Settings, Look.
 - Resting clock after 10 minutes, and the TV may sleep after 2 hours. Both can be turned off: the resting clock has its own switch in Settings, Home.
 - Pages and lists glide by default. Settings, Look, Smooth movement turns that off for the earlier, quicker jumps.
+- Night shift for Fajr: a dark, warm layer over every app, from 35 minutes before Fajr. Off, Low, Medium or High, in Settings, Prayer. Starts on Medium when the TV turns itself on for Fajr. Changes slowly, and a change in Settings shows itself for 4 seconds.
 - Hold Select (or press Menu) on an app to open its own page.
 - Nothing installs until someone presses Update.
 - Widgets and Tower: right on the big tile goes to the next slide, and moves on after the last one. Holding right moves on at once.

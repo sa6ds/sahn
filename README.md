@@ -17,6 +17,7 @@ The whole screen is one HTML file, shown by a small Android app when you press H
 - **Free live TV:** the sports, movies and news on now. Press one to open it in Pluto TV.
 - **Quran:** up to six reciters, picked from a long list of stations, with a daily verse and a sleep timer. It switches to Surah Al-Kahf on Fridays.
 - **Prayer times:** the whole day drawn as one sky, with the sun or moon where it is now, a countdown, reminders over any app, an optional adhan, and Ramadan countdowns.
+- **Night shift for Fajr:** the whole TV gets darker and warmer around Fajr, in every app, then slowly brightens. Choose how dark and when it ends in Settings, Prayer.
 - **Weather:** the next hours and days for your city.
 - **Matches:** your own teams, next games, league tables, and goal alerts over any app.
 - **Prayer times that match your mosque:** many ways to calculate them, each prayer can move by a few minutes, and each can have its own notes.
