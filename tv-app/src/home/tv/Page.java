@@ -117,6 +117,7 @@ class Page extends FrameLayout {
         @JavascriptInterface public String inputs() { String s = Apps.ports; return s != null ? s : Apps.inputs(getContext()); }
         @JavascriptInterface public void find(final String name) { post(() -> Apps.find(getContext(), name)); }
         @JavascriptInterface public void plan(final String j) { post(() -> { if (HomeService.running != null && HomeService.running.reminders != null) HomeService.running.reminders.plan(j); }); }
+        @JavascriptInterface public void shade(final String j) { post(() -> { if (HomeService.running != null && HomeService.running.shade != null) HomeService.running.shade.plan(j); }); }
         @JavascriptInterface public void follow(final String j) { post(() -> { if (HomeService.running != null && HomeService.running.reminders != null) HomeService.running.reminders.follow(j); }); }
         @JavascriptInterface public void notice(final String t, final String s) { post(() -> { if (HomeService.running != null) HomeService.running.note(t, s, 8000); }); }
         @JavascriptInterface public void plate(int place) { plate = place; }

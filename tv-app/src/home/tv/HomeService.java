@@ -9,7 +9,10 @@ import android.content.IntentFilter;
 import android.graphics.PixelFormat;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -47,6 +50,7 @@ public class HomeService extends AccessibilityService {
     Equalizer bars, tile;
     Notice notice;
     Reminders reminders;
+    Shade shade;
     boolean added, showing;
     long homeAt;
     float drawn = -1;
@@ -56,7 +60,7 @@ public class HomeService extends AccessibilityService {
     final BroadcastReceiver homePressed = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { if (page != null) page.js("window.tvHidden&&tvHidden()"); if (reminders != null) reminders.quiet(); return; }
-            if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { if (showing && page != null) page.shown(false); return; }
+            if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { if (shade != null) shade.look(); if (showing && page != null) page.shown(false); return; }
             if (VOLUME.equals(i.getAction()) || MUTE.equals(i.getAction())) { volume(i); return; }
             if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(i.getAction()) && !"homekey".equals(i.getStringExtra("reason"))) return;
             long now = SystemClock.elapsedRealtime();
@@ -102,6 +106,7 @@ public class HomeService extends AccessibilityService {
         try { bars = new Equalizer(this, wm, 64, 5, 4, 4, 38); tile = new Equalizer(this, wm, 40, 4, 3, 3, 22); } catch (RuntimeException e) { }
         try { bar = new VolumeBar(this, wm); } catch (RuntimeException e) { bar = null; }
         try { notice = new Notice(this, wm); } catch (RuntimeException e) { notice = null; }
+        try { shade = new Shade(this, wm); } catch (RuntimeException e) { shade = null; } // last, so it lies over the others
         reminders = new Reminders(this);
         IntentFilter f = new IntentFilter(HOME);
         f.addAction(Intent.ACTION_SCREEN_OFF);
@@ -114,11 +119,22 @@ public class HomeService extends AccessibilityService {
         if (r != null && r.getPackageName() != null && HOMES.contains(r.getPackageName().toString())) cover(true);
     }
 
+    /** Android 14 ignores the usual way to turn the screen on. Showing an unseen window that asks for it works. */
+    void screenOn() {
+        final View v = new View(this);
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                HIDDEN | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON, PixelFormat.TRANSLUCENT);
+        try { wm.addView(v, p); } catch (RuntimeException e) { return; }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> { try { wm.removeViewImmediate(v); } catch (RuntimeException e) { /* already gone */ } }, 5000);
+    }
+
     @Override public boolean onUnbind(Intent intent) {
         if (running != this) return super.onUnbind(intent); // switched off before it had started: nothing to clear up
         unregisterReceiver(homePressed);
         leaving.drop();
         reminders.end();
+        if (shade != null) shade.end();
+        shade = null;
         if (notice != null) wm.removeViewImmediate(notice);
         notice = null;
         if (bar != null) wm.removeViewImmediate(bar);

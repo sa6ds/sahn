@@ -57,7 +57,9 @@ class Reminders {
                 if (o != null && o.optInt("w") == 1 && o.optLong("at") > now - 60000 && o.optLong("at") <= now + WARM + 5000) due = true;
             }
             if (due && !power.isInteractive()) {
+                if (home.shade != null) home.shade.look(); // dark before the screen comes on
                 awake.acquire(6 * 60000); // let go when the adhan ends, or by itself after 6 minutes
+                h.postDelayed(() -> { if (!power.isInteractive()) home.screenOn(); }, 700);
                 h.postDelayed(tick, 1500);
             }
             arm();
