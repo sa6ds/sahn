@@ -8,7 +8,11 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.PixelFormat;
 import android.media.AudioManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -22,6 +26,8 @@ import java.util.Set;
 // The method, and parts of this file, come from FireFrame by dyascj (MIT, see LICENSE-FireFrame.txt).
 public class HomeService extends AccessibilityService {
     static final String AMAZON_HOME = "com.amazon.tv.launcher", APPSTORE = "com.amazon.venezia";
+    // Other TVs' home screens: Google TV and Android TV.
+    static final Set<String> HOMES = new HashSet<>(Arrays.asList(AMAZON_HOME, "com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher"));
     static final int SHOWN = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_FULLSCREEN
             | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
     static final int HIDDEN = SHOWN & ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
@@ -44,6 +50,7 @@ public class HomeService extends AccessibilityService {
     Equalizer bars, tile;
     Notice notice;
     Reminders reminders;
+    Shade shade;
     boolean added, showing;
     long homeAt;
     float drawn = -1;
@@ -53,8 +60,9 @@ public class HomeService extends AccessibilityService {
     final BroadcastReceiver homePressed = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { if (page != null) page.js("window.tvHidden&&tvHidden()"); if (reminders != null) reminders.quiet(); return; }
-            if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { if (showing && page != null) page.shown(false); return; }
+            if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) { if (shade != null) shade.look(); if (showing && page != null) page.shown(false); return; }
             if (VOLUME.equals(i.getAction()) || MUTE.equals(i.getAction())) { volume(i); return; }
+            if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(i.getAction()) && !"homekey".equals(i.getStringExtra("reason"))) return;
             long now = SystemClock.elapsedRealtime();
             if (now < ignoreHomeUntil) return;
             if (reminders != null) reminders.quiet();
@@ -74,7 +82,12 @@ public class HomeService extends AccessibilityService {
     }
 
     static boolean keepsPause(String p) {
-        return p.startsWith("com.amazon.tv.settings") || p.equals("com.android.settings") || p.equals(APPSTORE);
+        return p.startsWith("com.amazon.tv.settings") || p.equals("com.android.settings") || p.equals("com.android.tv.settings") || p.endsWith(".packageinstaller") || p.equals(APPSTORE) || p.equals("com.android.vending");
+    }
+
+    // Newer Android wants to know whether other apps may send these.
+    static void listen(Context c, BroadcastReceiver r, IntentFilter f, boolean others) {
+        c.registerReceiver(r, f, Build.VERSION.SDK_INT < 33 ? 0 : others ? Context.RECEIVER_EXPORTED : Context.RECEIVER_NOT_EXPORTED);
     }
 
     boolean justPressedHome() { return SystemClock.elapsedRealtime() - homeAt < 5000; }
@@ -93,21 +106,35 @@ public class HomeService extends AccessibilityService {
         try { bars = new Equalizer(this, wm, 64, 5, 4, 4, 38); tile = new Equalizer(this, wm, 40, 4, 3, 3, 22); } catch (RuntimeException e) { }
         try { bar = new VolumeBar(this, wm); } catch (RuntimeException e) { bar = null; }
         try { notice = new Notice(this, wm); } catch (RuntimeException e) { notice = null; }
+        try { shade = new Shade(this, wm); } catch (RuntimeException e) { shade = null; } // last, so it lies over the others
         reminders = new Reminders(this);
         IntentFilter f = new IntentFilter(HOME);
         f.addAction(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(VOLUME);
         f.addAction(MUTE);
-        registerReceiver(homePressed, f);
+        if (!Apps.fire(this)) f.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); // how other TVs say Home was pressed
+        listen(this, homePressed, f, true); // the Home press comes from Amazon's home screen
         AccessibilityNodeInfo r = getRootInActiveWindow(); // after a restart: only cover the home screen, not a movie
-        if (r != null && AMAZON_HOME.contentEquals(r.getPackageName())) cover(true);
+        if (r != null && r.getPackageName() != null && HOMES.contains(r.getPackageName().toString())) cover(true);
+    }
+
+    /** Android 14 ignores the usual way to turn the screen on. Showing an unseen window that asks for it works. */
+    void screenOn() {
+        final View v = new View(this);
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                HIDDEN | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON, PixelFormat.TRANSLUCENT);
+        try { wm.addView(v, p); } catch (RuntimeException e) { return; }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> { try { wm.removeViewImmediate(v); } catch (RuntimeException e) { /* already gone */ } }, 5000);
     }
 
     @Override public boolean onUnbind(Intent intent) {
+        if (running != this) return super.onUnbind(intent); // switched off before it had started: nothing to clear up
         unregisterReceiver(homePressed);
         leaving.drop();
         reminders.end();
+        if (shade != null) shade.end();
+        shade = null;
         if (notice != null) wm.removeViewImmediate(notice);
         notice = null;
         if (bar != null) wm.removeViewImmediate(bar);
@@ -132,7 +159,7 @@ public class HomeService extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         if (e.getPackageName() == null) return;
         String p = e.getPackageName().toString(), cls = String.valueOf(e.getClassName());
-        if (p.equals(AMAZON_HOME)) {
+        if (HOMES.contains(p)) {
             if (cls.contains("Settings")) { if (forSettings) settingsShown = true; return; }
             if (settingsShown && cls.contains("HomeActivity")) pausedUntil = 0; // Back out of settings
             cover(false);
@@ -170,7 +197,7 @@ public class HomeService extends AccessibilityService {
     void amazonHome() {
         pause(false);
         pausedUntil = SystemClock.elapsedRealtime() + 12 * 3600000L;
-        Toast.makeText(this, "Press Home to go back to your home screen", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, Apps.fire(this) ? "Press Home to go back to your home screen" : "To come back, press Home or open Sahn from your apps", Toast.LENGTH_LONG).show();
         Apps.start(this, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
     }
 
@@ -234,11 +261,20 @@ public class HomeService extends AccessibilityService {
     }
 
     void setFocusable(boolean on) {
-        int flags = on ? SHOWN : HIDDEN;
+        int flags = !on ? HIDDEN : awake ? SHOWN : SHOWN & ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
         if (lp.flags == flags && lp.alpha == drawn) return;
         drawn = lp.alpha;
         lp.flags = flags;
         wm.updateViewLayout(page, lp);
+    }
+
+    // After hours without the remote, let the TV's own screen saver and sleep timer work again.
+    boolean awake = true;
+
+    void awake(boolean on) {
+        if (awake == on) return;
+        awake = on;
+        if (showing && added) setFocusable(true);
     }
 
     // Only Amazon's apps may change the TV's input. So open Amazon's home screen behind the page, and

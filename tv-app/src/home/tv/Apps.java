@@ -6,9 +6,11 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.net.Uri;
+import android.os.Build;
 import android.widget.Toast;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -33,6 +35,32 @@ final class Apps {
         PACKAGES.put("Appstore", "com.amazon.venezia");
         PACKAGES.put("Hulu", "com.hulu.plus");
         PACKAGES.put("Disney+", "com.disney.disneyplus");
+    }
+    // The same apps on TVs that aren't Amazon's.
+    static final Map<String, String> ELSEWHERE = new HashMap<>();
+    static {
+        ELSEWHERE.put("YouTube", "com.google.android.youtube.tv");
+        ELSEWHERE.put("Prime Video", "com.amazon.amazonvideo.livingroom");
+        ELSEWHERE.put("Apple TV", "com.apple.atve.androidtv.appletv");
+        ELSEWHERE.put("Hulu", "com.hulu.livingroomplus");
+        ELSEWHERE.put("Appstore", "com.android.vending");
+    }
+
+    static Boolean amazon;
+
+    // Is this a Fire TV?
+    static boolean fire(Context c) {
+        if (amazon == null) amazon = "Amazon".equalsIgnoreCase(Build.MANUFACTURER) || c.getPackageManager().hasSystemFeature("amazon.hardware.fire_tv");
+        return amazon;
+    }
+
+    static String called(Context c, String name) {
+        String other = fire(c) ? null : ELSEWHERE.get(name);
+        return other != null ? other : PACKAGES.get(name);
+    }
+
+    static Intent shop(Context c, String p) {
+        return new Intent(Intent.ACTION_VIEW, Uri.parse((fire(c) ? "amzn://apps/android?p=" : "market://details?id=") + p));
     }
 
     static List<ResolveInfo> all(PackageManager pm) {
@@ -63,10 +91,10 @@ final class Apps {
         seen.add(c.getPackageName());
         try {
             for (String n : new String[] {"YouTube", "Netflix", "Prime Video", "Apple TV", "Hulu", "Disney+"}) { // by the names the page knows
-                String p = PACKAGES.get(n);
+                String p = called(c, n);
                 if (seen.add(p) && (pm.getLeanbackLaunchIntentForPackage(p) != null || pm.getLaunchIntentForPackage(p) != null)) o.put(new JSONObject().put("n", n).put("p", p));
             }
-            for (String p : new String[] {"com.apple.airplay.amazon.airplay", "com.amazon.cloud9", APPSTORE, "com.amazon.avod"}) seen.add(p); // under Tools, or a part of Prime Video
+            for (String p : new String[] {"com.apple.airplay.amazon.airplay", "com.amazon.cloud9", APPSTORE, "com.android.vending", "com.amazon.avod"}) seen.add(p); // under Tools, or a part of Prime Video
             for (ResolveInfo r : all(pm)) if (seen.add(r.activityInfo.packageName))
                 o.put(new JSONObject().put("n", r.activityInfo.applicationInfo.loadLabel(pm).toString()).put("p", r.activityInfo.packageName));
         } catch (JSONException e) { /* leave it out */ }
@@ -90,6 +118,14 @@ final class Apps {
         return o.toString();
     }
 
+    // Fire TV only lets Amazon's apps do this (see HomeService.openInput).
+    static void input(Context c, String port) {
+        TvInputManager m = (TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
+        if (m != null) for (TvInputInfo t : m.getTvInputList())
+            if (t.isPassthroughInput() && t.loadLabel(c).toString().replace(" ", "").equals(port)) { start(c, new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(t.getId()))); return; }
+        Toast.makeText(c, "Couldn't open that", Toast.LENGTH_SHORT).show();
+    }
+
     static boolean canOpen(PackageManager pm, String p) {
         for (ResolveInfo r : all(pm)) if (r.activityInfo.packageName.equals(p)) return true;
         return false;
@@ -99,42 +135,49 @@ final class Apps {
     static void find(Context c, String p) {
         if (!p.matches("[\\w.]+")) { open(c, "Appstore"); return; }
         HomeService.pause(false);
-        start(c, new Intent(Intent.ACTION_VIEW, Uri.parse("amzn://apps/android?p=" + p)));
+        start(c, shop(c, p));
+    }
+
+    // The TV's own page about an app: removing it, its storage, its permissions.
+    static void about(Context c, String p) {
+        HomeService.pause(true);
+        start(c, new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", p, null)));
     }
 
     static void open(Context c, String name) {
         HomeService s = HomeService.running;
         if (name.equals("TV settings")) {
             HomeService.pause(true); // the TV's settings live inside Amazon's home screen
+            if (!fire(c)) { start(c, new Intent(android.provider.Settings.ACTION_SETTINGS)); return; }
             start(c, new Intent("amazon.intent.action.MAINSETTINGS").addCategory("android.intent.category.MAINSETTINGS")
                     .setComponent(new ComponentName(HomeService.AMAZON_HOME, "com.amazon.tv.launcher.ui.MainSettingsActivity")));
             return;
         }
         if (name.matches("pluto:[0-9a-f]{12,40}")) { start(c, new Intent(Intent.ACTION_VIEW, Uri.parse("plutotv://live-tv/" + name.substring(6))).setPackage("tv.pluto.android")); return; }
         if (name.equals("live")) { start(c, new Intent(Intent.ACTION_VIEW, Uri.parse("livetv://showEpg"))); return; }
-        if (name.startsWith("input:")) { if (s != null) s.openInput(name.substring(6)); return; }
+        if (name.startsWith("input:")) { if (!fire(c)) input(c, name.substring(6)); else if (s != null) s.openInput(name.substring(6)); return; }
         if (name.equals("Amazon home")) { if (s != null) s.amazonHome(); return; }
         PackageManager pm = c.getPackageManager();
-        String known = PACKAGES.get(name), p = known != null ? known : canOpen(pm, name) ? name : null;
+        String known = called(c, name), p = known != null ? known : canOpen(pm, name) ? name : null;
         if (p == null) return;
         String label = name;
         try { if (known == null) label = pm.getApplicationInfo(p, 0).loadLabel(pm).toString(); } catch (PackageManager.NameNotFoundException e) { /* the package's name will do */ }
         final String title = label;
         Intent i = pm.getLeanbackLaunchIntentForPackage(p);
         if (i == null) i = pm.getLaunchIntentForPackage(p);
-        boolean store = p.equals(HomeService.APPSTORE);
+        boolean store = p.equals(called(c, "Appstore"));
         if (i == null) { // not installed: its page in the Appstore
             store = true;
-            i = new Intent(Intent.ACTION_VIEW, Uri.parse("amzn://apps/android?p=" + p));
+            i = shop(c, p);
         }
         final Intent go = i;
         if (store) { HomeService.pause(false); start(c, go); }
-        else if (s != null && s.justPressedHome()) s.launchThroughAmazon(title, () -> start(c, go), 0);
+        else if (s != null && fire(c) && s.justPressedHome()) s.launchThroughAmazon(title, () -> start(c, go), 0);
         else start(c, go);
     }
 
     static void video(Context c, String id) {
-        start(c, new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + id)).setPackage(PACKAGES.get("YouTube")));
+        start(c, new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + id)).setPackage(called(c, "YouTube")));
     }
 
     static void start(Context c, Intent i) {

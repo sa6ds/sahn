@@ -117,6 +117,7 @@ class Page extends FrameLayout {
         @JavascriptInterface public String inputs() { String s = Apps.ports; return s != null ? s : Apps.inputs(getContext()); }
         @JavascriptInterface public void find(final String name) { post(() -> Apps.find(getContext(), name)); }
         @JavascriptInterface public void plan(final String j) { post(() -> { if (HomeService.running != null && HomeService.running.reminders != null) HomeService.running.reminders.plan(j); }); }
+        @JavascriptInterface public void shade(final String j) { post(() -> { if (HomeService.running != null && HomeService.running.shade != null) HomeService.running.shade.plan(j); }); }
         @JavascriptInterface public void follow(final String j) { post(() -> { if (HomeService.running != null && HomeService.running.reminders != null) HomeService.running.reminders.follow(j); }); }
         @JavascriptInterface public void notice(final String t, final String s) { post(() -> { if (HomeService.running != null) HomeService.running.note(t, s, 8000); }); }
         @JavascriptInterface public void plate(int place) { plate = place; }
@@ -127,6 +128,12 @@ class Page extends FrameLayout {
             post(() -> { if (HomeService.running != null) HomeService.running.tile(on, x, y); });
         }
         @JavascriptInterface public void open(final String name) { post(() -> Apps.open(getContext(), name)); }
+        @JavascriptInterface public void about(final String p) { post(() -> Apps.about(getContext(), p)); }
+        @JavascriptInterface public void awake(final boolean on) { post(() -> { if (HomeService.running != null) HomeService.running.awake(on); }); }
+        @JavascriptInterface public boolean fire() { return Apps.fire(getContext()); }
+        @JavascriptInterface public String update() { return Updates.json(getContext()); }
+        @JavascriptInterface public void checkUpdate() { post(() -> { Updates.page = Page.this; Updates.check(getContext().getApplicationContext()); }); }
+        @JavascriptInterface public void installUpdate() { post(() -> { Updates.page = Page.this; Updates.install(getContext().getApplicationContext()); }); }
         @JavascriptInterface public void video(final String id) { if (id.matches(ID)) post(() -> Apps.video(getContext(), id)); }
     }
 
@@ -201,15 +208,26 @@ class Page extends FrameLayout {
         return o.append("}").toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    // The first few YouTube results: number and title.
+    // The first YouTube results: number, title, who posted it (name, channel number, and whether YouTube ticked it), length and age.
+    static final String WORDS = "(\"(?:[^\"\\\\]|\\\\.)*\")";
+    static final String[][] ABOUT = {{"title", "\"title\":\\{\"runs\":\\[\\{\"text\":" + WORDS}, {"by", "\"ownerText\":\\{\"runs\":\\[\\{\"text\":" + WORDS},
+            {"ch", "\"ownerText\":\\{.{0,900}?\"browseId\":(\"UC[\\w-]{22}\")"}, {"len", "\"lengthText\":\\{.{0,200}?\"simpleText\":(\"[\\d:]+\")"}, {"ago", "\"publishedTimeText\":\\{\"simpleText\":" + WORDS}};
+
     byte[] find(String q) throws IOException {
         String t = new String(get("https://www.youtube.com/results?search_query=" + Uri.encode(q)), StandardCharsets.UTF_8);
         Matcher m = Pattern.compile("\"videoRenderer\":\\{\"videoId\":\"(" + ID + ")\"").matcher(t);
-        Pattern title = Pattern.compile("\"title\":\\{\"runs\":\\[\\{\"text\":(\"(?:[^\"\\\\]|\\\\.)*\")");
         StringBuilder o = new StringBuilder("[");
-        for (int n = 0; n < 8 && m.find(); n++) {
-            Matcher w = title.matcher(t).region(m.end(), Math.min(t.length(), m.end() + 6000));
-            if (w.find()) o.append(o.length() > 1 ? "," : "").append("{\"id\":\"" + m.group(1) + "\",\"title\":" + w.group(1) + "}");
+        boolean more = m.find();
+        for (int n = 0; n < 20 && more; n++) {
+            String id = m.group(1);
+            int from = m.end();
+            more = m.find();
+            String one = t.substring(from, Math.min(more ? m.start() : t.length(), from + 20000));
+            StringBuilder v = new StringBuilder("{\"id\":\"" + id + "\"");
+            for (String[] a : ABOUT) { String s = first(one, a[1]); if (s != null) v.append(",\"" + a[0] + "\":" + s); else if (a[0].equals("title")) v.setLength(0); if (v.length() == 0) break; }
+            if (v.length() == 0) continue;
+            if (one.contains("BADGE_STYLE_TYPE_VERIFIED")) v.append(",\"ok\":1");
+            o.append(o.length() > 1 ? "," : "").append(v).append("}");
         }
         return o.append("]").toString().getBytes(StandardCharsets.UTF_8);
     }
@@ -419,7 +437,11 @@ class Page extends FrameLayout {
         web.postDelayed(() -> { if (resting) web.onPause(); }, 700); // after it has drawn Home again, ready for next time
     }
 
-    void destroy() { removeAllViews(); web.destroy(); }
+    void destroy() {
+        if (Updates.page == this) Updates.page = null;
+        removeAllViews();
+        web.destroy();
+    }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
@@ -427,7 +449,8 @@ class Page extends FrameLayout {
         if (down && (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE))
             postDelayed(() -> { if (HomeService.running != null) HomeService.running.volume(null); }, 30); // sooner than Android's own notice
         if (k == KeyEvent.KEYCODE_BACK) { if (first) js("window.tvBack&&tvBack()"); return true; }
-        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) { if (first) js("window.tvSelect&&tvSelect()"); return true; }
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) { if (first) js("window.tvSelect&&tvSelect(1)"); else if (down && e.isLongPress()) js("window.tvHold&&tvHold()"); else if (e.getAction() == KeyEvent.ACTION_UP) js("window.tvUp&&tvUp()"); return true; }
+        if (k == KeyEvent.KEYCODE_MENU) { if (first) js("window.tvMenu&&tvMenu()"); return true; }
         if (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) { if (first) js("pp()"); return true; }
         return super.dispatchKeyEvent(e);
     }

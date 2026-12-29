@@ -57,7 +57,9 @@ class Reminders {
                 if (o != null && o.optInt("w") == 1 && o.optLong("at") > now - 60000 && o.optLong("at") <= now + WARM + 5000) due = true;
             }
             if (due && !power.isInteractive()) {
+                if (home.shade != null) home.shade.look(); // dark before the screen comes on
                 awake.acquire(6 * 60000); // let go when the adhan ends, or by itself after 6 minutes
+                h.postDelayed(() -> { if (!power.isInteractive()) home.screenOn(); }, 700);
                 h.postDelayed(tick, 1500);
             }
             arm();
@@ -72,7 +74,7 @@ class Reminders {
         games = read(prefs.getString("games", "[]"));
         awake = power.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "home.tv:adhan");
         awake.setReferenceCounted(false);
-        s.registerReceiver(wake, new IntentFilter(WAKE));
+        HomeService.listen(s, wake, new IntentFilter(WAKE), false);
         arm();
         h.postDelayed(tick, 5000);
     }
@@ -84,14 +86,16 @@ class Reminders {
     /** Sets the TV's alarm for the next adhan that should turn it on, or clears it. */
     void arm() {
         AlarmManager a = (AlarmManager) home.getSystemService(Context.ALARM_SERVICE);
-        PendingIntent p = PendingIntent.getBroadcast(home, 0, new Intent(WAKE).setPackage(home.getPackageName()), PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent p = PendingIntent.getBroadcast(home, 0, new Intent(WAKE).setPackage(home.getPackageName()), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         long now = System.currentTimeMillis(), at = 0;
         for (int i = 0; i < plan.length(); i++) {
             JSONObject o = plan.optJSONObject(i);
             long t = o == null || o.optInt("w") != 1 ? 0 : o.optLong("at") - WARM;
             if (t > now && (at == 0 || t < at)) at = t;
         }
-        if (at > 0) a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); else a.cancel(p);
+        if (at == 0) { a.cancel(p); return; }
+        try { a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); }
+        catch (SecurityException e) { a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); } // not allowed to be exact: about on time
     }
 
     void follow(String j) { games = read(j); prefs.edit().putString("games", games.toString()).apply(); }

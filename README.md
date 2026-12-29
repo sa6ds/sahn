@@ -17,8 +17,13 @@ The whole screen is one HTML file, shown by a small Android app when you press H
 - **Free live TV:** the sports, movies and news on now. Press one to open it in Pluto TV.
 - **Quran:** up to six reciters, picked from a long list of stations, with a daily verse and a sleep timer. It switches to Surah Al-Kahf on Fridays.
 - **Prayer times:** the whole day drawn as one sky, with the sun or moon where it is now, a countdown, reminders over any app, an optional adhan, and Ramadan countdowns.
+- **Night shift for Fajr:** the whole TV gets darker and warmer around Fajr, in every app, then slowly brightens. Choose how dark and when it ends in Settings, Prayer.
 - **Weather:** the next hours and days for your city.
 - **Matches:** your own teams, next games, league tables, and goal alerts over any app.
+- **Prayer times that match your mosque:** many ways to calculate them, each prayer can move by a few minutes, and each can have its own notes.
+- **Make it yours:** hold Select on an app to move, hide or remove it. Choose what Home shows, which slides play, the text size, the background color and a 12 or 24 hour clock.
+- **Rests when you do:** a big quiet clock when nobody touches the remote, and after two hours the TV may sleep. Both can be changed or turned off.
+- **Updates on the TV:** Settings, This TV tells you when there's a new version, and installs it when you say so.
 - **First start:** pick your city on the screen, and it's ready.
 - **Look:** Liquid Glass panels over a soft wallpaper. The colors follow the time of day and the weather, and turn warmer after Isha.
 
@@ -70,7 +75,7 @@ Theater movies, free live TV, live video from Makkah and highlights need the TV 
 
 ## Put it on a Fire TV
 
-Built and tested on one TV: a Fire TV on Fire OS 7 (Android 9). Other models may need changes. Fire TVs that run Vega OS, such as the Fire TV Stick 4K Select, can't run it.
+Built and tested on one TV: a Fire TV on Fire OS 7 (Android 9). Other models may need changes. It also runs on a Google TV emulator (Android 14), but hasn't been tried on a real Google TV. Fire TVs that run Vega OS, such as the Fire TV Stick 4K Select, can't run it.
 
 **1. Turn on ADB Debugging** in the TV's developer options. The [website](https://sahn-tv.vercel.app/#get) shows where to find it.
 
@@ -96,6 +101,8 @@ The last two lines turn on Sahn's accessibility service. That is how it notices 
 **4. Press Home** and pick your city. Unless you need ADB Debugging for something else, turn it off.
 
 **Without a computer:** you can also install `sahn.apk` from the TV itself, with an app that downloads files. Sahn then opens from your apps list like any other app, but doesn't take over the Home button.
+
+**Updating:** version 1.1 and older can't update themselves, so install the next version the same way as the first. After that, use Settings, This TV, Check for updates. The first time, the TV asks you to allow Sahn to install apps.
 
 **Going back:** Amazon's home screen is under Settings, This TV. To remove Sahn completely, run `adb uninstall home.tv`.
 
@@ -133,6 +140,7 @@ Most things can be changed on the TV, in Settings. The rest is near the top of t
 | `Page.java` | Runs the page and fetches what a web page can't |
 | `Store.java` | Keeps pictures, fonts and lists on the TV |
 | `Apps.java` | Finds and opens apps and HDMI inputs |
+| `Updates.java` | Looks for new versions, checks them and installs them |
 | `Reminders.java`, `Notice.java` | Notes over other apps |
 | `Leaving.java`, `VolumeBar.java`, `Equalizer.java` | The few moving parts drawn outside the page, to stay smooth |
 
@@ -160,7 +168,7 @@ TV chips are slow, mostly at drawing. These rules came from measuring on the rea
 - **Sources can break.** Several aren't official APIs: movies are read from Rotten Tomatoes' web pages, YouTube videos from YouTube's pages, and matches and channels from ESPN's and Pluto TV's undocumented feeds. If one changes, that part goes missing.
 - **Changing HDMI inputs** works by pressing the tile on Amazon's own home screen, so an Amazon update could break it.
 - **Goal alerts** pass their tests but haven't been seen in a real match yet.
-- **Privacy:** your city's coordinates go to Open-Meteo for the weather. Prayer times are worked out on the TV. There are no analytics.
+- **Privacy:** your city's coordinates go to Open-Meteo for the weather. Prayer times are worked out on the TV. Once a day the TV asks GitHub whether there's a new version; you can turn that off. There are no analytics.
 
 ## Credits
 
