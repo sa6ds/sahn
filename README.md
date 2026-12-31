@@ -11,7 +11,7 @@ The whole screen is one HTML file, shown by a small Android app when you press H
 ## What it does
 
 - **Home:** the apps you opened last come first. Slides change by themselves: Makkah live, movies in theaters, new episodes, and your team's highlights.
-- **Five designs for Home:** Widgets, Lock Screen, Shelf, Tower and Photo. Switch any time in Settings, Home.
+- **Four designs for Home:** Widgets, Lock Screen, Shelf and Photo. Switch any time in Settings, Home.
 - **Apps:** everything on the TV, movies in theaters and coming soon, free apps, and devices on HDMI such as an Xbox.
 - **Movies:** story, scores, cast and trailer, plus a note when a movie comes out to stream.
 - **Free live TV:** the sports, movies and news on now. Press one to open it in Pluto TV.
@@ -33,13 +33,13 @@ The whole screen is one HTML file, shown by a small Android app when you press H
 | --- | --- |
 | ![Widgets](screenshots/home-night.jpg) | ![Lock Screen](screenshots/home-lock.jpg) |
 
-| Shelf | Tower |
+| Shelf | Photo |
 | --- | --- |
-| ![Shelf](screenshots/home-shelf.jpg) | ![Tower](screenshots/home-tower.jpg) |
+| ![Shelf](screenshots/home-shelf.jpg) | ![Photo](screenshots/home-photo.jpg) |
 
-| Photo | Widgets, by day |
-| --- | --- |
-| ![Photo](screenshots/home-photo.jpg) | ![Widgets by day](screenshots/home-day.jpg) |
+| Widgets, by day |
+| --- |
+| ![Widgets by day](screenshots/home-day.jpg) |
 
 ## Gallery
 
