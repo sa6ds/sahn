@@ -2,7 +2,7 @@
 
 [![Sahn's home screen](screenshots/home-night.jpg)](https://sahn-tv.vercel.app)
 
-**[Website](https://sahn-tv.vercel.app)** · **[Try it in your browser](https://sahn-tv.vercel.app/try/)** · **Download for [Fire TV](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk), [LG](https://github.com/sa6ds/sahn/releases/latest/download/sahn-lg.ipk) or [Samsung](https://github.com/sa6ds/sahn/releases/latest/download/sahn-samsung.wgt)** · [Watch the demo](demo/sahn.mp4)
+**[Website](https://sahn-tv.vercel.app)** · **[Try it in your browser](https://sahn-tv.vercel.app/try/)** · **Download for [Fire TV](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk), [LG](https://github.com/sa6ds/sahn/releases/latest/download/sahn-lg.ipk), [Samsung](https://github.com/sa6ds/sahn/releases/latest/download/sahn-samsung.wgt) or [Fire TV with Vega](https://github.com/sa6ds/sahn/releases/latest/download/sahn-vega.vpkg)** · [Watch the demo](demo/sahn.mp4)
 
 Sahn is Arabic for the open courtyard at the center of a mosque or a home. It's a calm, fast home screen for Fire TV that replaces Amazon's. No ads and no sponsored rows: just your apps, prayer times, Quran radio, weather, your teams, and what's worth watching.
 
@@ -75,7 +75,7 @@ Theater movies, free live TV, live video from Makkah and highlights need the TV 
 
 ## Put it on a Fire TV
 
-Built and tested on one TV: a Fire TV on Fire OS 7 (Android 9). Other models may need changes. It also runs on a Google TV emulator (Android 14), but hasn't been tried on a real Google TV. Fire TVs that run Vega OS, such as the Fire TV Stick 4K Select, can't run it.
+Built and tested on one TV: a Fire TV on Fire OS 7 (Android 9). Other models may need changes. It also runs on a Google TV emulator (Android 14), but hasn't been tried on a real Google TV. Fire TVs that run Vega OS, such as the Fire TV Stick 4K Select, need [their own version](#put-it-on-a-fire-tv-with-vega).
 
 **1. Turn on ADB Debugging** in the TV's developer options. The [website](https://sahn-tv.vercel.app/#get) shows where to find it.
 
@@ -117,7 +117,27 @@ No app store is involved. Both TVs have a developer mode that accepts apps from 
 
 The [website](https://sahn-tv.vercel.app/#get) has the steps. Sahn is an app you open there, not the home screen. It can't show reminders over other apps, wake the TV, dim other apps or keep the Quran playing behind them. Theater movies, free live TV, live video from Makkah and highlights may be missing.
 
-To build both files yourself you need a Mac (for the icons) and Node:
+## Put it on a Fire TV with Vega
+
+The newest sticks, such as the Fire TV Stick 4K Select, run Amazon's Vega OS, which can't open Android apps. This version is for them. **It runs on Amazon's simulated stick, but hasn't been tried on a real one yet.** If you try it, [say how it went](https://github.com/sa6ds/sahn/issues).
+
+You need a Mac or Linux computer, a free [Amazon developer account](https://developer.amazon.com) and Amazon's free [Vega SDK](https://developer.amazon.com/docs/vega/latest/install-vega-sdk).
+
+1. On the TV, open Settings, My Fire TV, About, and press OK seven times on the TV's name. In Developer Options, turn on Developer Mode. It shows a 6-digit code.
+2. Download [sahn-vega.vpkg](https://github.com/sa6ds/sahn/releases/latest/download/sahn-vega.vpkg), and [connect the TV to the computer](https://developer.amazon.com/docs/vega/0.24/run-apps).
+3. In the download's folder:
+
+```bash
+vega devmode login
+vega devmode enable-device --code YOUR_CODE   # the TV restarts
+vega device install-app --packagePath sahn-vega.vpkg
+```
+
+Sahn is an app you open there too, with the same limits as on LG and Samsung. Theater movies, live video and highlights do work.
+
+## Build the LG, Samsung and Vega files yourself
+
+You need a Mac (for the icons) and Node. The Vega file also needs the Vega SDK, and is left out without it.
 
 ```bash
 cd other-tvs && npm install && npm run build
@@ -152,7 +172,7 @@ Most things can be changed on the TV, in Settings. The rest is near the top of t
 | File | Job |
 | --- | --- |
 | `index.html` | Every page, style and animation |
-| `other-tvs/` | Turns `index.html` into the LG and Samsung apps. `bridge.js` does there what the Java files do on Fire TV |
+| `other-tvs/` | Turns `index.html` into the LG, Samsung and Vega apps. `bridge.js` does there what the Java files do on Fire TV |
 | `site/` | The website, put together by `site/build.sh` |
 | `HomeService.java` | Notices Home, and shows or hides the screen |
 | `Page.java` | Runs the page and fetches what a web page can't |
