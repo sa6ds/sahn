@@ -12,7 +12,7 @@
 - Quran, never "music".
 
 ## Decided
-- Five Home designs. Default: Widgets.
+- Four Home designs: Widgets, Lock Screen, Shelf, Photo. Default: Widgets. Tower was removed December 30, 2026 ("I don't think anyone's gonna use tower").
 - Background color follows the weather. Time of day and fixed colors are in Settings, Look.
 - Dark stays dark: whatever the weather or the team, the dark background is about as dark as Graphite, and the color only tints it. `DARK` (index.html) sets the limit. Light is untouched.
 - Resting clock after 10 minutes, and the TV may sleep after 2 hours. Both can be turned off: the resting clock has its own switch in Settings, Home.
@@ -20,7 +20,7 @@
 - Night shift for Fajr: a dark, warm layer over every app, from 35 minutes before Fajr. Off, Low, Medium or High, in Settings, Prayer. Starts on Medium when the TV turns itself on for Fajr. Changes slowly, and a change in Settings shows itself for 4 seconds.
 - Hold Select (or press Menu) on an app to open its own page.
 - Nothing installs until someone presses Update.
-- Widgets and Tower: right on the big tile goes to the next slide, and moves on after the last one. Holding right moves on at once.
+- Widgets: right on the big tile goes to the next slide, and moves on after the last one. Holding right moves on at once.
 - Highlights come only from the channels in `TRUST` (index.html): broadcasters first, then leagues and the clubs. No good video means no slide.
 
 ## Limits
