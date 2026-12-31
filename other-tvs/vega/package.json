@@ -1,0 +1,21 @@
+{
+  "name": "sahn",
+  "version": "1.4.1",
+  "private": true,
+  "description": "Sahn for Fire TVs that run Vega OS. Built by ../build.mjs, which needs Amazon's free Vega SDK",
+  "scripts": {"build": "react-native build-vega --build-type Release", "debug": "react-native build-vega --build-type Debug"},
+  "dependencies": {
+    "@amazon-devices/react-native-kepler": "~4.0.0",
+    "@amazon-devices/webview": "~4.0.0",
+    "react": "19.2.0",
+    "react-native": "0.83.0"
+  },
+  "devDependencies": {
+    "@amazon-devices/kepler-cli-platform": "^0",
+    "@react-native-community/cli": "20.0.0",
+    "@react-native/babel-preset": "0.83.0",
+    "@react-native/metro-config": "0.83.0"
+  },
+  "kepler": {"projectType": "application", "appName": "sahn", "targets": ["tv"]},
+  "overrides": {"react": "19.2.0", "react-native": "0.83.0"}
+}

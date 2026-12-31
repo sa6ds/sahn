@@ -1,10 +1,12 @@
-// Makes Sahn for LG (sahn-lg.ipk) and Samsung (sahn-samsung.wgt) from the same index.html the Android app shows.
+// Makes Sahn for LG (sahn-lg.ipk), Samsung (sahn-samsung.wgt) and Fire TVs that run Vega OS (sahn-vega.vpkg)
+// from the same index.html the Android app shows.
 //   cd other-tvs && npm install && npm run build
+// The Vega one also needs Amazon's free Vega SDK, and is left out without it. "debug" after build.mjs makes one Chrome can look into.
 // Nothing private goes in: settings.json is not read. The Samsung file is unsigned; the tool that installs it signs it.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, renameSync, copyFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, renameSync, copyFileSync, existsSync, cpSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { gunzipSync, gzipSync } from 'node:zlib'
+import { gunzipSync, gzipSync, zstdDecompressSync } from 'node:zlib'
 import { transformSync } from 'esbuild'
 
 const here = fileURLToPath(new URL('.', import.meta.url)), root = here + '../', out = here + 'build/'
@@ -76,7 +78,7 @@ function nameless(ipk) {
 }
 
 rmSync(out, { recursive: true, force: true })
-for (const k of ['lg', 'samsung']) { mkdirSync(out + k, { recursive: true }); writeFileSync(out + k + '/index.html', page(k)) }
+for (const k of ['lg', 'samsung', 'vega']) { mkdirSync(out + k, { recursive: true }); writeFileSync(out + k + '/index.html', page(k)) }
 writeFileSync(out + 'lg/appinfo.json', swap(read(here + 'lg/appinfo.json'), 'VERSION', version))
 icon(80, out + 'lg/icon80.png'); icon(130, out + 'lg/icon130.png')
 execFileSync(here + 'node_modules/.bin/ares-package', ['--no-minify', out + 'lg', '-o', out], { stdio: 'inherit' })
@@ -85,4 +87,23 @@ writeFileSync(out + 'sahn-lg.ipk', nameless(readFileSync(out + 'sahn-lg.ipk')))
 writeFileSync(out + 'samsung/config.xml', swap(read(here + 'samsung/config.xml'), 'VERSION', version))
 copyFileSync(root + 'site/img/icon-512.png', out + 'samsung/icon.png')
 execFileSync('zip', ['-qrX', out + 'sahn-samsung.wgt', '.'], { cwd: out + 'samsung' })
-console.log('Sahn ' + version + ' for LG and Samsung is in other-tvs/build')
+
+// Built in /tmp, because Amazon's tools write the folder's full name, and so yours, into the app. Its Amazon parts are downloaded once, into vega/node_modules
+const sdk = process.env.HOME + '/vega/env', v = here + 'vega/', w = '/private/tmp/sahn-vega/', kindOf = process.argv[2] == 'debug' ? 'debug' : 'release'
+if (existsSync(sdk)) {
+  if (!existsSync(v + 'node_modules')) execFileSync('npm', ['ci'], { cwd: v, stdio: 'inherit' })
+  rmSync(w, { recursive: true, force: true }); mkdirSync(w + 'assets/image', { recursive: true })
+  copyFileSync(out + 'vega/index.html', w + 'assets/index.html')
+  copyFileSync(root + 'site/img/icon-512.png', w + 'assets/image/icon.png')
+  for (const f of readdirSync(v)) if (f != 'node_modules') cpSync(v + f, w + f, { recursive: true })
+  cpSync(v + 'node_modules', w + 'node_modules', { recursive: true, verbatimSymlinks: true, mode: 2 })
+  writeFileSync(w + 'manifest.toml', swap(read(v + 'manifest.toml'), 'VERSION', version))
+  execFileSync('/bin/sh', ['-c', '. "$HOME/vega/env" && npm run ' + (kindOf == 'debug' ? 'debug' : 'build')], { cwd: w, stdio: 'inherit' })
+  for (const cpu of ['armv7', 'aarch64']) { // armv7 is for real Fire TVs, aarch64 for the virtual one on a Mac
+    const made = readFileSync(w + `build/${cpu}-${kindOf}/sahn_${cpu}.vpkg`)
+    if (kindOf == 'release' && zstdDecompressSync(made).includes(process.env.HOME)) throw Error('Your folder name got into the Vega file')
+    writeFileSync(out + (cpu == 'armv7' ? 'sahn-vega.vpkg' : 'vega/sahn-virtual.vpkg'), made)
+  }
+  rmSync(w, { recursive: true, force: true })
+}
+console.log('Sahn ' + version + ' is in other-tvs/build')
