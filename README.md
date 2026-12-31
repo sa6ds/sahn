@@ -2,7 +2,7 @@
 
 [![Sahn's home screen](screenshots/home-night.jpg)](https://sahn-tv.vercel.app)
 
-**[Website](https://sahn-tv.vercel.app)** · **[Try it in your browser](https://sahn-tv.vercel.app/try/)** · **[Download for Fire TV](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk)** · [Watch the demo](demo/sahn.mp4)
+**[Website](https://sahn-tv.vercel.app)** · **[Try it in your browser](https://sahn-tv.vercel.app/try/)** · **Download for [Fire TV](https://github.com/sa6ds/sahn/releases/latest/download/sahn.apk), [LG](https://github.com/sa6ds/sahn/releases/latest/download/sahn-lg.ipk) or [Samsung](https://github.com/sa6ds/sahn/releases/latest/download/sahn-samsung.wgt)** · [Watch the demo](demo/sahn.mp4)
 
 Sahn is Arabic for the open courtyard at the center of a mosque or a home. It's a calm, fast home screen for Fire TV that replaces Amazon's. No ads and no sponsored rows: just your apps, prayer times, Quran radio, weather, your teams, and what's worth watching.
 
@@ -106,6 +106,23 @@ The last two lines turn on Sahn's accessibility service. That is how it notices 
 
 **Going back:** Amazon's home screen is under Settings, This TV. To remove Sahn completely, run `adb uninstall home.tv`.
 
+## Put it on an LG or Samsung TV
+
+For TVs from 2022 or newer. **This is new and hasn't been tried on a real LG or Samsung TV yet**, only in Chrome with a simulated remote. If you try it, [say how it went](https://github.com/sa6ds/sahn/issues).
+
+No app store is involved. Both TVs have a developer mode that accepts apps from your computer:
+
+- **LG:** turn on LG's [Developer Mode app](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app), then install [sahn-lg.ipk](https://github.com/sa6ds/sahn/releases/latest/download/sahn-lg.ipk) with [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop). Developer Mode runs out after a while, and the TV then removes the app, so press Extend before that.
+- **Samsung:** turn on [Developer Mode](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ), then install [sahn-samsung.wgt](https://github.com/sa6ds/sahn/releases/latest/download/sahn-samsung.wgt) with [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung). It signs the app with your own free Samsung account.
+
+The [website](https://sahn-tv.vercel.app/#get) has the steps. Sahn is an app you open there, not the home screen. It can't show reminders over other apps, wake the TV, dim other apps or keep the Quran playing behind them. Theater movies, free live TV, live video from Makkah and highlights may be missing.
+
+To build both files yourself you need a Mac (for the icons) and Node:
+
+```bash
+cd other-tvs && npm install && npm run build
+```
+
 ## Build the TV app yourself
 
 You need a Java JDK (17 or newer), and Android SDK Build Tools 34 and Platform 34. Android Studio can install all of them. Set `ANDROID_HOME` and `JAVA_HOME` if the script doesn't find them.
@@ -135,6 +152,7 @@ Most things can be changed on the TV, in Settings. The rest is near the top of t
 | File | Job |
 | --- | --- |
 | `index.html` | Every page, style and animation |
+| `other-tvs/` | Turns `index.html` into the LG and Samsung apps. `bridge.js` does there what the Java files do on Fire TV |
 | `site/` | The website, put together by `site/build.sh` |
 | `HomeService.java` | Notices Home, and shows or hides the screen |
 | `Page.java` | Runs the page and fetches what a web page can't |
