@@ -1,0 +1,15 @@
+{
+  "id": "io.github.sa6ds.sahn",
+  "version": "VERSION",
+  "vendor": "sa6ds",
+  "type": "web",
+  "main": "index.html",
+  "title": "Sahn",
+  "icon": "icon80.png",
+  "largeIcon": "icon130.png",
+  "bgColor": "#0c0f13",
+  "splashColor": "#0c0f13",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredACG": ["application.launcher"]
+}

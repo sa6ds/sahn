@@ -13,3 +13,5 @@ blog-photos/
 # Built website
 dist/
 .vercel
+other-tvs/build/
+other-tvs/node_modules/

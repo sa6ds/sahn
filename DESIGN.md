@@ -19,6 +19,7 @@
 - Pages and lists glide by default. Settings, Look, Smooth movement turns that off for the earlier, quicker jumps.
 - Night shift for Fajr: a dark, warm layer over every app, from 35 minutes before Fajr. Off, Low, Medium or High, in Settings, Prayer. Starts on Medium when the TV turns itself on for Fajr. Changes slowly, and a change in Settings shows itself for 4 seconds.
 - Hold Select (or press Menu) on an app to open its own page.
+- LG and Samsung show the same `index.html`. Things those TVs can't do are hidden or worded differently there (`BOX`), never shown broken.
 - Nothing installs until someone presses Update.
 - Widgets: right on the big tile goes to the next slide, and moves on after the last one. Holding right moves on at once.
 - Highlights come only from the channels in `TRUST` (index.html): broadcasters first, then leagues and the clubs. No good video means no slide.
